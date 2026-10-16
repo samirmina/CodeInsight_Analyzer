@@ -1,0 +1,53 @@
+{
+    "summary": {
+        "totalFiles": 28,
+        "totalLinesOfCode": 2306,
+        "totalClasses": 25,
+        "totalMethods": 129,
+        "criticalIssues": 0,
+        "majorIssues": 2,
+        "minorIssues": 0
+    },
+    "findings": [
+        {
+            "id": "dcd94069-9b84-4a45-816e-60849f814e9e",
+            "ruleId": "COMPLEXITY-002",
+            "ruleName": "High Cyclomatic Complexity",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'extractContent' has high cyclomatic complexity (11, max: 10)",
+            "filePath": "src\\main\\java\\com\\bookassistant\\service\\AiService.java",
+            "startLine": 132,
+            "endLine": 164
+        },
+        {
+            "id": "2687b68d-ebd5-4dac-ae20-e43563772ab5",
+            "ruleId": "COMPLEXITY-003",
+            "ruleName": "Large Class",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Class 'BookAssistantLiteIntegrationTests' is too large (438 lines)",
+            "filePath": "src\\test\\java\\com\\bookassistant\\BookAssistantLiteIntegrationTests.java",
+            "startLine": 22,
+            "endLine": 460
+        }
+    ],
+    "projectName": "book-assistant-lite",
+    "projectPath": "E:\\CodeInsight_Analyzer\\CodeInsight_Analyzer\\book-assistant-lite",
+    "durationMs": 1039,
+    "confidence": {
+        "overall": 92,
+        "byLanguage": {
+            "JAVA": 92
+        },
+        "notes": [
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 10,
+        "currentCritical": 0,
+        "currentMajor": 2
+    }
+}

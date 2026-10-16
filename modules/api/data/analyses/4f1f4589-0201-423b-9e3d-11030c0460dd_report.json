@@ -1,0 +1,33 @@
+{
+    "summary": {
+        "totalFiles": 59,
+        "totalLinesOfCode": 4870,
+        "totalClasses": 0,
+        "totalMethods": 0,
+        "criticalIssues": 0,
+        "majorIssues": 0,
+        "minorIssues": 0
+    },
+    "findings": [
+    ],
+    "projectName": "My Project",
+    "projectPath": "E:\\CodeInsight_Analyzer\\CodeInsight_Analyzer",
+    "durationMs": 535,
+    "confidence": {
+        "overall": 91,
+        "byLanguage": {
+            "JAVASCRIPT": 68,
+            "KOTLIN": 92
+        },
+        "notes": [
+            "Some languages are currently analyzed with heuristic depth."
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 10,
+        "currentCritical": 0,
+        "currentMajor": 0
+    }
+}

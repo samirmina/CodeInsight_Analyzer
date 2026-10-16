@@ -1,0 +1,32 @@
+{
+    "summary": {
+        "totalFiles": 5,
+        "totalLinesOfCode": 1676,
+        "totalClasses": 0,
+        "totalMethods": 0,
+        "criticalIssues": 0,
+        "majorIssues": 0,
+        "minorIssues": 0
+    },
+    "findings": [
+    ],
+    "projectName": "My Project",
+    "projectPath": "E:\\Extent\\eXtenT",
+    "durationMs": 53,
+    "confidence": {
+        "overall": 68,
+        "byLanguage": {
+            "JAVASCRIPT": 68
+        },
+        "notes": [
+            "Some languages are currently analyzed with heuristic depth."
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 10,
+        "currentCritical": 0,
+        "currentMajor": 0
+    }
+}

@@ -1,0 +1,42 @@
+{
+    "summary": {
+        "totalFiles": 12,
+        "totalLinesOfCode": 641,
+        "totalClasses": 11,
+        "totalMethods": 28,
+        "criticalIssues": 0,
+        "majorIssues": 1,
+        "minorIssues": 0
+    },
+    "findings": [
+        {
+            "id": "b7ce831d-e1a0-4dc4-95dd-2d37a05e4c27",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'analyze' is too long (52 lines, max: 50)",
+            "filePath": "src\\main\\java\\com\\LLL\\service\\ValidationService.java",
+            "startLine": 39,
+            "endLine": 91
+        }
+    ],
+    "projectName": "My Project",
+    "projectPath": "E:\\LLL",
+    "durationMs": 627,
+    "confidence": {
+        "overall": 95,
+        "byLanguage": {
+            "JAVA": 95
+        },
+        "notes": [
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 15,
+        "currentCritical": 0,
+        "currentMajor": 1
+    }
+}

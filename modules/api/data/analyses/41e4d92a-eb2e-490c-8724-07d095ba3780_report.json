@@ -1,0 +1,34 @@
+{
+    "summary": {
+        "totalFiles": 292,
+        "totalLinesOfCode": 41386,
+        "totalClasses": 0,
+        "totalMethods": 0,
+        "criticalIssues": 0,
+        "majorIssues": 0,
+        "minorIssues": 0
+    },
+    "findings": [
+    ],
+    "projectName": "My Project",
+    "projectPath": "E:\\CodeInsight_Analyzer\\CodeInsight_Analyzer\\voice-changer-master",
+    "durationMs": 214,
+    "confidence": {
+        "overall": 68,
+        "byLanguage": {
+            "JAVASCRIPT": 68,
+            "TYPESCRIPT": 68,
+            "PYTHON": 68
+        },
+        "notes": [
+            "Some languages are currently analyzed with heuristic depth."
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 10,
+        "currentCritical": 0,
+        "currentMajor": 0
+    }
+}

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eXtenT Settings</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #eee;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .logo {
+      font-size: 48px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 3px;
+    }
+
+    .tagline {
+      font-size: 14px;
+      color: #888;
+      margin-top: 10px;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px;
+    }
+
+    .setting {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .setting:last-child {
+      border-bottom: none;
+    }
+
+    .setting-info h4 {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 5px;
+    }
+
+    .setting-info p {
+      font-size: 12px;
+      color: #888;
+      line-height: 1.4;
+    }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 56px;
+      height: 30px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .toggle.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .toggle.active::after {
+      transform: translateX(26px);
+    }
+
+    /* Range slider */
+    .range-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .range-slider {
+      -webkit-appearance: none;
+      width: 150px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      outline: none;
+    }
+
+    .range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .range-value {
+      min-width: 40px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    /* Buttons */
+    .btn {
+      all: unset;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f55762 0%, #c93d3d 100%);
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 4px 15px rgba(245, 87, 98, 0.4);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* Saved notification */
+    .saved {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #4caf50;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+    }
+
+    .saved.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Feature cards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .feature-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-3px);
+    }
+
+    .feature-card-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .feature-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .feature-card-desc {
+      font-size: 11px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">eXtenT</div>
+      <div class="tagline">Enhance Your Browsing Experience</div>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-card-icon">🔍</div>
+        <div class="feature-card-title">Hover Scale</div>
+        <div class="feature-card-desc">2x zoom on hover</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon">⤢</div>
+        <div class="feature-card-title">Popout Frame</div>
+        <div class="feature-card-desc">Movable windows</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card-icon">🚫📹</div>
+        <div class="feature-card-title">No-Video</div>
+        <div class="feature-card-desc">Audio only mode</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Features</div>
+      
+      <div class="setting">
+        <div class="setting-info">
+          <h4>Hover Scale</h4>
+          <p>Scale elements to 2x size when hovering over them</p>
+        </div>
+        <div class="toggle active" data-setting="hoverScaleEnabled"></div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-info">
+          <h4>Popout Frame</h4>
+          <p>Show popout button to extract content into movable windows</p>
+        </div>
+        <div class="toggle active" data-setting="popoutEnabled"></div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-info">
+          <h4>No-Video Mode</h4>
+          <p>Block video download while keeping audio (YouTube, TikTok, etc.)</p>
+        </div>
+        <div class="toggle" data-setting="noVideoEnabled"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Advanced</div>
+      
+      <div class="setting">
+        <div class="setting-info">
+          <h4>Scale Factor</h4>
+          <p>Adjust the zoom level for hover scale feature</p>
+        </div>
+        <div class="range-container">
+          <input type="range" class="range-slider" id="scaleFactor" 
+                 min="1.5" max="3" step="0.1" value="2">
+          <span class="range-value" id="scaleValue">2.0x</span>
+        </div>
+      </div>
+
+      <div class="setting">
+        <div class="setting-info">
+          <h4>Transition Speed</h4>
+          <p>Animation speed for scale effect</p>
+        </div>
+        <div class="range-container">
+          <input type="range" class="range-slider" id="transitionSpeed" 
+                 min="0.1" max="0.5" step="0.05" value="0.2">
+          <span class="range-value" id="speedValue">0.2s</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Data</div>
+      
+      <div class="button-group">
+        <button class="btn btn-secondary" id="resetDefaults">
+          ↺ Reset to Defaults
+        </button>
+        <button class="btn btn-danger" id="clearData">
+          🗑 Clear All Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="saved" id="savedNotification">✓ Settings saved</div>
+
+  <script src="options.js"></script>
+</body>
+</html>

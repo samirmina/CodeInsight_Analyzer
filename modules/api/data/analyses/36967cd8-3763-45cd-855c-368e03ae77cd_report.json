@@ -1,0 +1,32 @@
+{
+    "summary": {
+        "totalFiles": 3,
+        "totalLinesOfCode": 2524,
+        "totalClasses": 0,
+        "totalMethods": 0,
+        "criticalIssues": 0,
+        "majorIssues": 0,
+        "minorIssues": 0
+    },
+    "findings": [
+    ],
+    "projectName": "My Project",
+    "projectPath": "E:\\Extent\\lens-extension",
+    "durationMs": 44,
+    "confidence": {
+        "overall": 68,
+        "byLanguage": {
+            "JAVASCRIPT": 68
+        },
+        "notes": [
+            "Some languages are currently analyzed with heuristic depth."
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 10,
+        "currentCritical": 0,
+        "currentMajor": 0
+    }
+}

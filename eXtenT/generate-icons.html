@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generate eXtenT Icons</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      padding: 40px;
+      background: #1a1a2e;
+      color: #eee;
+      text-align: center;
+    }
+    canvas {
+      border: 1px solid #333;
+      margin: 10px;
+      background: #fff;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 16px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 10px;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .info {
+      margin: 20px;
+      padding: 15px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>eXtenT Icon Generator</h1>
+  <div class="info">
+    <p>1. Click "Generate & Download Icons"</p>
+    <p>2. Save the downloaded files to the <code>icons/</code> folder</p>
+    <p>3. Load the extension in Edge</p>
+  </div>
+  <button onclick="generateAndDownload()">Generate & Download Icons</button>
+  <div id="canvases"></div>
+
+  <script>
+    function drawIcon(canvas, size) {
+      const ctx = canvas.getContext('2d');
+      canvas.width = size;
+      canvas.height = size;
+      
+      const cx = size / 2;
+      const cy = size / 2;
+      const scale = size / 128;
+      
+      // Gradient background
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+      
+      // Circle background
+      ctx.beginPath();
+      ctx.arc(cx, cy, size * 0.47, 0, Math.PI * 2);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+      
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 6 * scale;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      
+      // Magnifying glass circle
+      ctx.beginPath();
+      ctx.arc(cx - 10 * scale, cy - 10 * scale, 25 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+      
+      // Handle
+      ctx.beginPath();
+      ctx.moveTo(cx + 8 * scale, cy + 8 * scale);
+      ctx.lineTo(cx + 35 * scale, cy + 35 * scale);
+      ctx.stroke();
+      
+      // Plus sign
+      ctx.lineWidth = 5 * scale;
+      ctx.beginPath();
+      ctx.moveTo(cx + 45 * scale, cy - 5 * scale);
+      ctx.lineTo(cx + 45 * scale, cy + 25 * scale);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.moveTo(cx + 30 * scale, cy + 10 * scale);
+      ctx.lineTo(cx + 60 * scale, cy + 10 * scale);
+      ctx.stroke();
+      
+      // Corner arrows
+      ctx.lineWidth = 4 * scale;
+      // Top-right corner
+      ctx.beginPath();
+      ctx.moveTo(cx + 31 * scale, cy - 31 * scale);
+      ctx.lineTo(cx + 31 * scale, cy - 44 * scale);
+      ctx.lineTo(cx + 18 * scale, cy - 44 * scale);
+      ctx.stroke();
+      
+      // Bottom-left corner
+      ctx.beginPath();
+      ctx.moveTo(cx - 31 * scale, cy + 31 * scale);
+      ctx.lineTo(cx - 31 * scale, cy + 44 * scale);
+      ctx.lineTo(cx - 18 * scale, cy + 44 * scale);
+      ctx.stroke();
+    }
+    
+    function generateAndDownload() {
+      const sizes = [16, 48, 128];
+      
+      sizes.forEach(size => {
+        const canvas = document.createElement('canvas');
+        drawIcon(canvas, size);
+        
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `icon${size}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+    }
+    
+    // Preview icons
+    window.onload = () => {
+      const container = document.getElementById('canvases');
+      [16, 48, 128].forEach(size => {
+        const canvas = document.createElement('canvas');
+        drawIcon(canvas, size);
+        canvas.style.width = size * 2 + 'px';
+        canvas.style.height = size * 2 + 'px';
+        container.appendChild(canvas);
+      });
+    };
+  </script>
+</body>
+</html>

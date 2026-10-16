@@ -1,0 +1,152 @@
+{
+    "summary": {
+        "totalFiles": 20,
+        "totalLinesOfCode": 3192,
+        "totalClasses": 20,
+        "totalMethods": 185,
+        "criticalIssues": 0,
+        "majorIssues": 11,
+        "minorIssues": 0
+    },
+    "findings": [
+        {
+            "id": "1332d929-2a0c-4bea-ad3b-5d6ae6ae77ac",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'initializeFrame' is too long (59 lines, max: 50)",
+            "filePath": "src\\gui\\MainFrame.java",
+            "startLine": 36,
+            "endLine": 95
+        },
+        {
+            "id": "db195f72-bcad-4411-87e0-8f3321365338",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'createMenuBar' is too long (64 lines, max: 50)",
+            "filePath": "src\\gui\\MainFrame.java",
+            "startLine": 97,
+            "endLine": 161
+        },
+        {
+            "id": "4318f5c2-0f13-4e5c-b6f4-2b5ad8c3ef14",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'createAppIcon' is too long (68 lines, max: 50)",
+            "filePath": "src\\gui\\MainFrame.java",
+            "startLine": 261,
+            "endLine": 329
+        },
+        {
+            "id": "dc420798-9fa8-42dc-93c6-b8c91ddb9f69",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'createDetailsPanel' is too long (60 lines, max: 50)",
+            "filePath": "src\\gui\\SessionsPanel.java",
+            "startLine": 124,
+            "endLine": 184
+        },
+        {
+            "id": "a246f760-6729-417f-bcee-f55e7483c16f",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'filterTasks' is too long (57 lines, max: 50)",
+            "filePath": "src\\gui\\TaskPanel.java",
+            "startLine": 225,
+            "endLine": 282
+        },
+        {
+            "id": "4047ceb1-af4a-40bd-a72b-cd3dde78be79",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'save' is too long (57 lines, max: 50)",
+            "filePath": "src\\services\\JsonStorage.java",
+            "startLine": 22,
+            "endLine": 79
+        },
+        {
+            "id": "64305cc0-7b5a-4f94-89f0-dcaa42513b23",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'load' is too long (109 lines, max: 50)",
+            "filePath": "src\\services\\JsonStorage.java",
+            "startLine": 85,
+            "endLine": 194
+        },
+        {
+            "id": "a6d55483-9b69-4124-a872-befdcb93839b",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'generateSummaryReport' is too long (81 lines, max: 50)",
+            "filePath": "src\\services\\ReportService.java",
+            "startLine": 25,
+            "endLine": 106
+        },
+        {
+            "id": "4153fbb9-cea0-4970-aa18-ac269b3e1af5",
+            "ruleId": "COMPLEXITY-001",
+            "ruleName": "Long Method",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Method 'generateIcon' is too long (79 lines, max: 50)",
+            "filePath": "src\\utils\\IconGenerator.java",
+            "startLine": 32,
+            "endLine": 111
+        },
+        {
+            "id": "e265fed8-a7d2-4b99-af9b-4a736e4430f1",
+            "ruleId": "COMPLEXITY-003",
+            "ruleName": "Large Class",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Class 'MainFrame' is too large (342 lines)",
+            "filePath": "src\\gui\\MainFrame.java",
+            "startLine": 16,
+            "endLine": 358
+        },
+        {
+            "id": "9274b26e-f113-4363-81c2-bfea00cb19e8",
+            "ruleId": "COMPLEXITY-003",
+            "ruleName": "Large Class",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Class 'PomodoroPanel' is too large (411 lines)",
+            "filePath": "src\\gui\\PomodoroPanel.java",
+            "startLine": 17,
+            "endLine": 428
+        }
+    ],
+    "projectName": "My Project",
+    "projectPath": "E:\\CodeSpace",
+    "durationMs": 30539,
+    "confidence": {
+        "overall": 95,
+        "byLanguage": {
+            "JAVA": 95
+        },
+        "notes": [
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 15,
+        "currentCritical": 0,
+        "currentMajor": 11
+    }
+}

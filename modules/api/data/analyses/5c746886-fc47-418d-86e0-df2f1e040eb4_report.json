@@ -1,0 +1,42 @@
+{
+    "summary": {
+        "totalFiles": 28,
+        "totalLinesOfCode": 2305,
+        "totalClasses": 25,
+        "totalMethods": 129,
+        "criticalIssues": 0,
+        "majorIssues": 1,
+        "minorIssues": 0
+    },
+    "findings": [
+        {
+            "id": "4a4a925d-9e78-4c4b-bae8-cd99ee5371a0",
+            "ruleId": "COMPLEXITY-003",
+            "ruleName": "Large Class",
+            "severity": "MAJOR",
+            "category": "COMPLEXITY",
+            "message": "Class 'BookAssistantLiteIntegrationTests' is too large (438 lines)",
+            "filePath": "src\\test\\java\\com\\bookassistant\\BookAssistantLiteIntegrationTests.java",
+            "startLine": 22,
+            "endLine": 460
+        }
+    ],
+    "projectName": "My Project",
+    "projectPath": "C:\\Users\\Meena\\book-assistant-lite",
+    "durationMs": 256,
+    "confidence": {
+        "overall": 92,
+        "byLanguage": {
+            "JAVA": 92
+        },
+        "notes": [
+        ]
+    },
+    "qualityGate": {
+        "status": "PASS",
+        "criticalThreshold": 0,
+        "majorThreshold": 10,
+        "currentCritical": 0,
+        "currentMajor": 1
+    }
+}

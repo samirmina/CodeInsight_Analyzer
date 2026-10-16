@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eXtenT</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #eee;
+      padding: 0;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px 20px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+    }
+
+    .tagline {
+      font-size: 11px;
+      color: #888;
+      margin-top: 4px;
+    }
+
+    .features {
+      padding: 15px 20px;
+    }
+
+    .feature {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .feature:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(102, 126, 234, 0.3);
+    }
+
+    .feature-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .feature-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .feature-desc {
+      font-size: 11px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 13px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle.active::after {
+      transform: translateX(22px);
+    }
+
+    .toggle:focus {
+      outline: 2px solid rgba(102, 126, 234, 0.5);
+      outline-offset: 2px;
+    }
+
+    /* Scale factor section */
+    .scale-section {
+      padding: 0 20px 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .scale-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .scale-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #ccc;
+      min-width: 80px;
+    }
+
+    .scale-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .scale-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .scale-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .scale-slider::-webkit-slider-thumb:active {
+      transform: scale(0.95);
+    }
+
+    .scale-value {
+      min-width: 42px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+      color: #667eea;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Keyboard shortcuts */
+    .shortcuts {
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .shortcuts-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: #aaa;
+      margin-bottom: 6px;
+    }
+
+    .shortcut-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .key {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Consolas', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: #eee;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Footer */
+    .footer {
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .options-link {
+      font-size: 12px;
+      color: #667eea;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .options-link:hover {
+      color: #764ba2;
+    }
+
+    .status {
+      font-size: 11px;
+      color: #4caf50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: #4caf50;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .status.inactive {
+      color: #888;
+    }
+
+    .status.inactive .status-dot {
+      background: #888;
+      animation: none;
+    }
+
+    /* No-video indicator */
+    .no-video-badge {
+      display: none;
+      background: linear-gradient(135deg, #f55762 0%, #c93d3d 100%);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    .no-video-badge.visible {
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">eXtenT</div>
+    <div class="tagline">Enhance Your Browsing</div>
+  </div>
+
+  <div class="features">
+    <div class="feature">
+      <div class="feature-info">
+        <div class="feature-icon">🔍</div>
+        <div>
+          <div class="feature-name">Hover Scale</div>
+          <div class="feature-desc">Scale elements on hover</div>
+        </div>
+      </div>
+      <div class="toggle active" 
+           data-feature="hoverScale" 
+           role="switch" 
+           aria-pressed="true" 
+           aria-label="Toggle Hover Scale"
+           tabindex="0"></div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-info">
+        <div class="feature-icon">⤢</div>
+        <div>
+          <div class="feature-name">Popout Frame</div>
+          <div class="feature-desc">Extract to movable window</div>
+        </div>
+      </div>
+      <div class="toggle active" 
+           data-feature="popout" 
+           role="switch" 
+           aria-pressed="true" 
+           aria-label="Toggle Popout Frame"
+           tabindex="0"></div>
+    </div>
+
+    <div class="feature">
+      <div class="feature-info">
+        <div class="feature-icon">🚫📹</div>
+        <div>
+          <div class="feature-name">No-Video</div>
+          <div class="feature-desc">Audio only mode</div>
+        </div>
+        <span class="no-video-badge" id="noVideoBadge">ON</span>
+      </div>
+      <div class="toggle" 
+           data-feature="noVideo" 
+           role="switch" 
+           aria-pressed="false" 
+           aria-label="Toggle No-Video Mode"
+           tabindex="0"></div>
+    </div>
+  </div>
+
+  <div class="scale-section">
+    <div class="scale-row">
+      <span class="scale-label">Scale Factor</span>
+      <input type="range" 
+             class="scale-slider" 
+             id="scaleFactorSlider"
+             min="1.5" 
+             max="3" 
+             step="0.1" 
+             value="2"
+             aria-label="Scale factor slider">
+      <span class="scale-value" id="scaleValue">2.0x</span>
+    </div>
+  </div>
+
+  <div class="shortcuts">
+    <div class="shortcuts-title">Keyboard Shortcuts</div>
+    <div class="shortcut-row">
+      <span class="key">Alt+Shift+1</span>
+      <span>Toggle Hover Scale</span>
+    </div>
+    <div class="shortcut-row">
+      <span class="key">Alt+Shift+2</span>
+      <span>Toggle Popout</span>
+    </div>
+    <div class="shortcut-row">
+      <span class="key">Alt+Shift+3</span>
+      <span>Toggle No-Video</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <a class="options-link" id="open-options">
+      <span>⚙️ Settings</span>
+    </a>
+    <div class="status" id="status">
+      <span class="status-dot"></span>
+      <span>Active</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
