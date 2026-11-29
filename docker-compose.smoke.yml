@@ -1,0 +1,25 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: codeinsight
+      POSTGRES_USER: codeinsight
+      POSTGRES_PASSWORD: codeinsight
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codeinsight -d codeinsight"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      DATABASE_URL: jdbc:postgresql://db:5432/codeinsight
+      DATABASE_USERNAME: codeinsight
+      DATABASE_PASSWORD: codeinsight
+      VAADIN_LAUNCH_BROWSER: "false"
+    ports:
+      - "18080:8080"
