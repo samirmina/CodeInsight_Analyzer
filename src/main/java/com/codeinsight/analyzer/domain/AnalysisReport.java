@@ -20,4 +20,19 @@ public record AnalysisReport(
         String qualityGateStatus,
         List<String> notes
 ) {
+    public AnalysisReport {
+        files = files == null ? List.of() : List.copyOf(files);
+        findings = findings == null ? List.of() : List.copyOf(findings);
+        confidenceByLanguage = confidenceByLanguage == null ? Map.of() : Map.copyOf(confidenceByLanguage);
+        notes = notes == null ? List.of() : List.copyOf(notes);
+    }
+
+    @Override
+    public List<AnalyzedFile> files() { return List.copyOf(files); }
+    @Override
+    public List<QualityFinding> findings() { return List.copyOf(findings); }
+    @Override
+    public Map<String, Integer> confidenceByLanguage() { return Map.copyOf(confidenceByLanguage); }
+    @Override
+    public List<String> notes() { return List.copyOf(notes); }
 }

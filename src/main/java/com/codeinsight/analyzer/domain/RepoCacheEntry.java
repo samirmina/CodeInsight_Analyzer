@@ -53,7 +53,7 @@ public class RepoCacheEntry {
         this.createdAt = createdAt;
         this.lastAccessedAt = lastAccessedAt;
         this.sizeBytes = sizeBytes;
-        this.archiveBlob = archiveBlob;
+        this.archiveBlob = archiveBlob == null ? null : archiveBlob.clone();
         this.status = status;
     }
 
@@ -65,6 +65,7 @@ public class RepoCacheEntry {
     public Instant getLastAccessedAt() { return lastAccessedAt; }
     public void setLastAccessedAt(Instant lastAccessedAt) { this.lastAccessedAt = lastAccessedAt; }
     public long getSizeBytes() { return sizeBytes; }
-    public byte[] getArchiveBlob() { return archiveBlob; }
+    public byte[] getArchiveBlob() { return archiveBlob == null ? null : archiveBlob.clone(); }
+    public void setArchiveBlob(byte[] archiveBlob) { this.archiveBlob = archiveBlob == null ? null : archiveBlob.clone(); }
     public String getStatus() { return status; }
 }

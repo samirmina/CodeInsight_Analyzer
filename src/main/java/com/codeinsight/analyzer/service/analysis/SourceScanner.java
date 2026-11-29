@@ -35,7 +35,11 @@ public class SourceScanner {
     }
 
     private String extension(Path path) {
-        String name = path.getFileName().toString();
+        Path fileName = path.getFileName();
+        if (fileName == null) {
+            return "";
+        }
+        String name = fileName.toString();
         int idx = name.lastIndexOf('.');
         return idx < 0 ? "" : name.substring(idx + 1).toLowerCase();
     }

@@ -19,8 +19,10 @@ import com.vaadin.flow.router.Route;
 @PageTitle("Analyze | CodeInsight Analyzer")
 public class AnalyzeView extends VerticalLayout {
 
-    private final AnalysisExecutionService executionService;
-    private final AnalysisRunRegistry registry;
+    private static final long serialVersionUID = 1L;
+
+    private final transient AnalysisExecutionService executionService;
+    private final transient AnalysisRunRegistry registry;
 
     public AnalyzeView(AnalysisExecutionService executionService, AnalysisRunRegistry registry) {
         this.executionService = executionService;

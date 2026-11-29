@@ -13,4 +13,10 @@ public record AnalysisSummary(
         int minorIssues,
         int codeSmellsCount
 ) {
+    public AnalysisSummary {
+        languageDistribution = languageDistribution == null ? Map.of() : Map.copyOf(languageDistribution);
+    }
+
+    @Override
+    public Map<String, Integer> languageDistribution() { return Map.copyOf(languageDistribution); }
 }

@@ -242,6 +242,7 @@
                     </outputFormats>
                     <timestampedReports>false</timestampedReports>
                     <failWhenNoMutations>false</failWhenNoMutations>
+                    <mutationThreshold>22</mutationThreshold>
                 </configuration>
             </plugin>
         </plugins>

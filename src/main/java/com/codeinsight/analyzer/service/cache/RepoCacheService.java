@@ -94,7 +94,10 @@ public class RepoCacheService {
                     if (zipEntry.isDirectory()) {
                         Files.createDirectories(resolved);
                     } else {
-                        Files.createDirectories(resolved.getParent());
+                        Path parent = resolved.getParent();
+                        if (parent != null) {
+                            Files.createDirectories(parent);
+                        }
                         Files.write(resolved, zis.readAllBytes());
                     }
                 }

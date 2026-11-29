@@ -14,7 +14,9 @@ import com.vaadin.flow.router.Route;
 @PageTitle("Runs | CodeInsight Analyzer")
 public class RunsView extends VerticalLayout {
 
-    private final AnalysisRunRegistry registry;
+    private static final long serialVersionUID = 1L;
+
+    private final transient AnalysisRunRegistry registry;
     private final Grid<AnalysisRunRegistry.RunStatus> grid = new Grid<>(AnalysisRunRegistry.RunStatus.class, false);
 
     public RunsView(AnalysisRunRegistry registry) {

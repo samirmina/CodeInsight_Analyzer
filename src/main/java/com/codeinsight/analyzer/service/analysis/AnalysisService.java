@@ -121,7 +121,11 @@ public class AnalysisService {
                     notes
             );
         } finally {
-            try { gitRepositoryService.cleanup(cloned.path().getParent()); } catch (java.io.IOException ignored) {}
+            try {
+                gitRepositoryService.cleanup(cloned.path().getParent());
+            } catch (java.io.IOException e) {
+                log.warn("Failed to cleanup cloned repository for {}", request.repositoryUrl(), e);
+            }
         }
     }
 

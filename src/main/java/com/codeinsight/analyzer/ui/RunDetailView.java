@@ -22,7 +22,9 @@ import java.util.List;
 @PageTitle("Run Detail | CodeInsight Analyzer")
 public class RunDetailView extends VerticalLayout implements HasUrlParameter<String> {
 
-    private final AnalysisRunRegistry registry;
+    private static final long serialVersionUID = 1L;
+
+    private final transient AnalysisRunRegistry registry;
     private String runId;
 
     public RunDetailView(AnalysisRunRegistry registry) {

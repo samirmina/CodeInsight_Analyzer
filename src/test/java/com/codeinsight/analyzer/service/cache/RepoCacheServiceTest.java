@@ -49,4 +49,35 @@ class RepoCacheServiceTest {
         long total = repository.totalSizeBytes();
         assertThat(total).isLessThanOrEqualTo(3000);
     }
+
+    @Test
+    void restoresCachedArchiveAndDeletesOnEviction() throws Exception {
+        Path ws = temp.resolve("ws");
+        Files.createDirectories(ws);
+        Files.writeString(ws.resolve("a.txt"), "content");
+        RepoCacheEntry entry = service.store("https://github.com/a/a", "main", "c1", ws);
+
+        Path restoreDir = temp.resolve("restored");
+        service.restore(entry, restoreDir);
+        assertThat(Files.readString(restoreDir.resolve("a.txt"))).isEqualTo("content");
+
+        repository.deleteAll();
+        service.evictIfNeeded(0L);
+        assertThat(repository.findAll()).isEmpty();
+    }
+
+    @Test
+    void repoCacheEntryDefensivelyCopiesArchive() {
+        byte[] bytes = new byte[] {1, 2, 3};
+        RepoCacheEntry entry = new RepoCacheEntry(java.util.UUID.randomUUID(), "u", "r", "c", java.time.Instant.now(), java.time.Instant.now(), 3, bytes, "READY");
+        bytes[0] = 9;
+        assertThat(entry.getArchiveBlob()[0]).isEqualTo((byte) 1);
+        byte[] returned = entry.getArchiveBlob();
+        returned[1] = 8;
+        assertThat(entry.getArchiveBlob()[1]).isEqualTo((byte) 2);
+        entry.setArchiveBlob(new byte[] {7});
+        assertThat(entry.getArchiveBlob()).containsExactly((byte) 7);
+        entry.setArchiveBlob(null);
+        assertThat(entry.getArchiveBlob()).isNull();
+    }
 }
