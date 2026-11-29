@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: codeinsight-analyzer-java
+    env: docker
+    plan: starter
+    autoDeploy: false
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USERNAME
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false

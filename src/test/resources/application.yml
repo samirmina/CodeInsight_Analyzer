@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
+
+codeinsight:
+  workspace-root: ${java.io.tmpdir}/codeinsight-test-workspaces
+  github-token: ""
+  cache:
+    max-bytes: 10485760
+    high-watermark-percent: 80
+    evict-low-watermark-percent: 70

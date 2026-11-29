@@ -1,0 +1,183 @@
+package com.codeinsight.analyzer.service.analysis;
+
+import com.codeinsight.analyzer.domain.AnalysisReport;
+import com.codeinsight.analyzer.domain.AnalysisRequest;
+import com.codeinsight.analyzer.domain.AnalysisSummary;
+import com.codeinsight.analyzer.domain.AnalyzedFile;
+import com.codeinsight.analyzer.domain.FindingCategory;
+import com.codeinsight.analyzer.domain.QualityFinding;
+import com.codeinsight.analyzer.domain.Severity;
+import com.codeinsight.analyzer.service.cache.RepoCacheService;
+import com.codeinsight.analyzer.service.git.GitRepositoryService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class AnalysisService {
+    private static final Logger log = LoggerFactory.getLogger(AnalysisService.class);
+
+    private final GitRepositoryService gitRepositoryService;
+    private final RepoCacheService repoCacheService;
+    private final SourceScanner sourceScanner;
+    private final JavaSourceAnalyzer javaSourceAnalyzer;
+    private final RuleEngine ruleEngine;
+
+    public AnalysisService(GitRepositoryService gitRepositoryService, RepoCacheService repoCacheService,
+                           SourceScanner sourceScanner, JavaSourceAnalyzer javaSourceAnalyzer, RuleEngine ruleEngine) {
+        this.gitRepositoryService = gitRepositoryService;
+        this.repoCacheService = repoCacheService;
+        this.sourceScanner = sourceScanner;
+        this.javaSourceAnalyzer = javaSourceAnalyzer;
+        this.ruleEngine = ruleEngine;
+    }
+
+    public AnalysisReport analyze(AnalysisRequest request) throws java.io.IOException, org.eclipse.jgit.api.errors.GitAPIException {
+        Instant started = Instant.now();
+        GitRepositoryService.GitCheckout cloned = gitRepositoryService.cloneRepository("manual", request);
+        try {
+            repoCacheService.store(request.repositoryUrl(), request.reference(), cloned.commit(), cloned.path());
+            List<SourceFile> sourceFiles = sourceScanner.scan(cloned.path(), request.includeTests());
+            List<AnalyzedFile> analyzedFiles = new ArrayList<>();
+            List<QualityFinding> findings = new ArrayList<>();
+            int totalClasses = 0;
+            int totalMethods = 0;
+
+            for (SourceFile sourceFile : sourceFiles) {
+                FileMetrics metrics = metrics(sourceFile.content());
+                analyzedFiles.add(new AnalyzedFile(
+                        sourceFile.relativePath(),
+                        sourceFile.language(),
+                        sourceFile.sizeBytes(),
+                        metrics.lineCount(),
+                        metrics.codeLines(),
+                        metrics.commentLines(),
+                        metrics.blankLines(),
+                        sourceFile.content()
+                ));
+
+                if ("java".equals(sourceFile.language())) {
+                    List<ParsedDeclaration> declarations = javaSourceAnalyzer.parseDeclarations(sourceFile);
+                    totalClasses += (int) declarations.stream().filter(d -> "CLASS".equals(d.kind()) || "INTERFACE".equals(d.kind())).count();
+                    totalMethods += (int) declarations.stream().filter(d -> "METHOD".equals(d.kind())).count();
+                    findings.addAll(ruleEngine.evaluate(sourceFile, declarations));
+                }
+            }
+
+            Map<String, Integer> langDist = analyzedFiles.stream()
+                    .collect(Collectors.groupingBy(AnalyzedFile::language, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
+            Map<String, Integer> confidenceByLanguage = confidenceByLanguage(langDist);
+            int overallConfidence = overallConfidence(confidenceByLanguage, langDist);
+
+            int critical = (int) findings.stream().filter(f -> f.getSeverity() == Severity.CRITICAL).count();
+            int major = (int) findings.stream().filter(f -> f.getSeverity() == Severity.MAJOR).count();
+            int minor = (int) findings.stream().filter(f -> f.getSeverity() == Severity.MINOR).count();
+            int smells = (int) findings.stream().filter(f -> f.getCategory() == FindingCategory.CODE_SMELL).count();
+            String gate = critical > 0 ? "FAIL" : (major > 15 ? "WARN" : "PASS");
+
+            AnalysisSummary summary = new AnalysisSummary(
+                    analyzedFiles.size(),
+                    analyzedFiles.stream().mapToLong(AnalyzedFile::lineCount).sum(),
+                    totalClasses,
+                    totalMethods,
+                    langDist,
+                    critical, major, minor, smells
+            );
+
+            List<String> notes = new ArrayList<>();
+            notes.add("Every analysis run is treated as a new run; repository archive is stored for cache/eviction management.");
+            notes.add("Java files receive AST/rule analysis; other supported languages receive file/size/LOC metrics only in this baseline.");
+            if (langDist.keySet().stream().anyMatch(l -> !"java".equals(l))) {
+                notes.add("Non-Java files are detected but not deeply rule-analyzed yet.");
+            }
+
+            Instant finished = Instant.now();
+            return new AnalysisReport(
+                    UUID.randomUUID().toString(),
+                    request.repositoryUrl(),
+                    request.reference(),
+                    cloned.commit(),
+                    started,
+                    finished,
+                    finished.toEpochMilli() - started.toEpochMilli(),
+                    summary,
+                    analyzedFiles.stream().sorted(Comparator.comparing(AnalyzedFile::relativePath)).toList(),
+                    findings,
+                    confidenceByLanguage,
+                    overallConfidence,
+                    gate,
+                    notes
+            );
+        } finally {
+            try { gitRepositoryService.cleanup(cloned.path().getParent()); } catch (java.io.IOException ignored) {}
+        }
+    }
+
+    private Map<String, Integer> confidenceByLanguage(Map<String, Integer> langDist) {
+        Map<String, Integer> result = new LinkedHashMap<>();
+        for (String lang : langDist.keySet()) {
+            result.put(lang, switch (lang.toLowerCase()) {
+                case "java" -> 95;
+                case "kt", "kotlin" -> 80;
+                case "py", "js", "ts" -> 60;
+                default -> 50;
+            });
+        }
+        return result;
+    }
+
+    private int overallConfidence(Map<String, Integer> confidenceByLanguage, Map<String, Integer> langDist) {
+        int totalFiles = langDist.values().stream().mapToInt(Integer::intValue).sum();
+        if (totalFiles == 0) return 0;
+        int weighted = 0;
+        for (Map.Entry<String, Integer> e : langDist.entrySet()) {
+            weighted += confidenceByLanguage.getOrDefault(e.getKey(), 50) * e.getValue();
+        }
+        return weighted / totalFiles;
+    }
+
+    private FileMetrics metrics(String content) {
+        String[] lines = content.split("\\R", -1);
+        int lineCount = lines.length;
+        int blank = 0;
+        int comment = 0;
+        int code = 0;
+        boolean inBlock = false;
+        for (String raw : lines) {
+            String line = raw.trim();
+            if (line.isEmpty()) {
+                blank++;
+                if (inBlock) comment++;
+                continue;
+            }
+            if (inBlock) {
+                comment++;
+                if (line.contains("*/")) inBlock = false;
+                continue;
+            }
+            if (line.startsWith("//")) {
+                comment++;
+            } else if (line.startsWith("/*")) {
+                comment++;
+                if (!line.contains("*/")) inBlock = true;
+            } else {
+                code++;
+            }
+        }
+        return new FileMetrics(lineCount, code, comment, blank);
+    }
+
+    private record FileMetrics(int lineCount, int codeLines, int commentLines, int blankLines) {}
+}

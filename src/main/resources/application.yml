@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: codeinsight-analyzer-java
+  profiles:
+    default: local
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/codeinsight}
+    username: ${DATABASE_USERNAME:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+codeinsight:
+  workspace-root: ${ANALYSIS_WORKSPACE:${java.io.tmpdir}/codeinsight-workspaces}
+  github-token: ${GITHUB_TOKEN:}
+  cache:
+    max-bytes: ${REPO_CACHE_MAX_BYTES:1073741824}
+    high-watermark-percent: ${REPO_CACHE_HIGH_WATERMARK_PERCENT:80}
+    evict-low-watermark-percent: ${REPO_CACHE_EVICT_LOW_WATERMARK_PERCENT:70}
