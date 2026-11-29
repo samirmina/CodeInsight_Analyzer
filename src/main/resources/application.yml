@@ -32,6 +32,7 @@ management:
 
 codeinsight:
   workspace-root: ${ANALYSIS_WORKSPACE:${java.io.tmpdir}/codeinsight-workspaces}
+  workspace-cleanup-max-age-hours: ${ANALYSIS_WORKSPACE_CLEANUP_MAX_AGE_HOURS:24}
   github-token: ${GITHUB_TOKEN:}
   cache:
     max-bytes: ${REPO_CACHE_MAX_BYTES:1073741824}
