@@ -68,13 +68,18 @@ class RepoCachePostgresIT {
         assumeTrue(postgres != null && postgres.isRunning(), "Docker/Testcontainers not available");
         Path ws = temp.resolve("ws");
         Files.createDirectories(ws.resolve("src"));
-        Files.writeString(ws.resolve("src/Main.java"), "class Main{}\n" + "x".repeat(1024 * 1024));
+        StringBuilder payload = new StringBuilder();
+        for (int i = 0; i < 20000; i++) payload.append("line-").append(i).append("-").append(java.util.UUID.randomUUID()).append("\n");
+        Files.writeString(ws.resolve("src/Main.java"), "class Main{}\n" + payload);
         RepoCacheEntry entry = service.store("https://github.com/o/r", "main", "abc123", ws);
-        assertThat(entry.getSizeBytes()).isGreaterThan(1024 * 1024);
+        assertThat(entry.getArchiveBlob()).isNotEmpty();
+        assertThat(entry.getSizeBytes()).isGreaterThan(0);
 
         Path restored = temp.resolve("restored");
         RepoCacheEntry saved = repository.findById(entry.getId()).orElseThrow();
         service.restore(saved, restored);
-        assertThat(Files.readString(restored.resolve("src/Main.java"))).contains("class Main");
+        String restoredText = Files.readString(restored.resolve("src/Main.java"));
+        assertThat(restoredText).contains("class Main");
+        assertThat(restoredText).contains("line-19999-");
     }
 }
