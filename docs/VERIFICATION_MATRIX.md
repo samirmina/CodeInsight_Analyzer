@@ -2,15 +2,17 @@
 
 | Area | Tool/Command | Status | Evidence | Notes |
 |---|---|---|---|---|
-| Unit/Slice tests | `mvn -B -DskipITs test` | Pass (measured) | `Tests run: 10, Failures: 0, Errors: 0, Skipped: 0` (2026-11-29) | Includes rules, analysis, cache(H2), git validation, architecture, 2 Karibu UI tests |
+| Unit/Slice tests | `mvn -B -DskipITs test` | Pass (measured) | `Tests run: 10, Failures: 0, Errors: 0, Skipped: 0` (2026-11-29) | Rules, analysis, cache(H2), git validation, architecture, Karibu UI tests |
 | JaCoCo line/branch coverage | `mvn -B -DskipITs verify` | Pass (measured) | INSTRUCTION 2390/3635 (65.75%), LINE 410/613 (66.88%), BRANCH 99/216 (45.83%) from `target/site/jacoco/jacoco.xml` | `jacoco:check` ratchet: LINE>=0.53, BRANCH>=0.45 |
-| PIT mutation | `mvn -B -DskipITs org.pitest:pitest-maven:mutationCoverage` | Partial / Not final | Partial `target/pit-reports/mutations.xml`: 242 mutations, 35 detected (KILLED+TIMED_OUT), 14.46% | Run incomplete; no ratchet set until full report captured |
-| Testcontainers Postgres IT | `mvn -B -Dtest=RepoCachePostgresIT test` | Skipped in this env | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 1` with `DOCKER_API_VERSION=1.44` | Testcontainers 1.20.6 Docker client too old for Docker 29.x API in this WSL env; IT is Docker-gated. Needs compatible Testcontainers/docker-java or env fix |
+| PIT mutation | `mvn -B -DskipITs org.pitest:pitest-maven:mutationCoverage` | Partial / Not final | Partial `target/pit-reports/mutations.xml`: 203 mutations, 44 detected (KILLED+TIMED_OUT), 21.67%; report not closed | PIT process stalled/incomplete; no ratchet set until full report captured |
+| Real Postgres IT | `DOCKER_API_VERSION=1.44 TESTCONTAINERS_RYUK_DISABLED=true mvn -B -Dtest=RepoCachePostgresIT -DfailIfNoSpecifiedTests=false test` | Pass (measured) | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0` | Testcontainers 1.21.4; validates bytea store/restore on Postgres 16 |
 | Neon Postgres smoke | env-gated | Not measured | N/A | Requires Neon credentials; no secrets in code |
-| Docker image build | `docker build -t codeinsight-analyzer-java:local .` | In progress / not completed | `/tmp/docker-build.log` shows Maven deps downloading in build container | Long-running; no final image confirmed |
-| Docker compose smoke | `docker compose up --build -d` + `/actuator/health` | Not measured | N/A | Blocked on image build completion |
+| Docker image build | `docker build -t codeinsight-analyzer-java:local .` | Pass (measured) | `codeinsight-analyzer-java:local 691MB` | Runtime-only Dockerfile using prebuilt jar (`Dockerfile.multistage.disabled` kept for reference) |
+| Docker compose smoke | `docker compose -f docker-compose.smoke.yml up -d --build` + health probe | Pass (measured) | `curl http://localhost:18080/actuator/health` => `{"status":"UP"}` | Initial smoke failed due DB env var name mismatch (`DB_*` vs `DATABASE_*`); fixed in compose files. Stack torn down after smoke |
 | Render deploy | Render MCP/env secrets | Not measured | N/A | Requires Render/Neon secrets and deploy smoke |
-| Security scans | OWASP DC/Trivy/SpotBugs/Semgrep/gitleaks/ZAP | Not measured | N/A | Not wired/run |
+| Security scans - Semgrep | `semgrep scan --config p/java --config p/spring --json ... src/main/java` | Pass (measured) | `findings 0` | Semgrep 1.182.1; no findings reported |
+| Security scans - OWASP Dependency Check | `mvn org.owasp:dependency-check-maven:check` | Not measured | N/A | Interrupted in prior session; not rerun to completion |
+| Security scans - Trivy/gitleaks/SpotBugs/ZAP | CLI/tools | Not measured | N/A | Trivy/gitleaks/SpotBugs not installed; ZAP not run |
 | Performance | JMH/Gatling/JMeter | Not measured | N/A | No harness run |
 
 ## Code Changes (feature/hardening)
@@ -18,7 +20,8 @@
 - `RepoCacheEntry.archiveBlob`: `@Lob` + `@JdbcTypeCode(Types.BINARY)` for Postgres bytea.
 - `GitRepositoryService`: GitHub HTTPS URL validation, ref allowlist/sanitization, clone timeout, repo size limit.
 - `AnalysisRunRegistry`: `MAX_RUNS=200` eviction by oldest `updatedAt`.
-- Added Karibu UI tests and Docker-gated Postgres IT.
+- Added Karibu UI tests and Docker-gated/real Postgres IT.
+- Docker smoke config added; compose env vars aligned to `DATABASE_*`.
 
 ## Ratchet Policy
 
