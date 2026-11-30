@@ -1,38 +1,59 @@
-# Verification Matrix
+# Verification Matrix (Measured Evidence)
 
-| Area | Tool/Command | Status | Evidence | Notes |
-|---|---|---|---|---|
-| Unit/Slice tests | `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` | Pass (measured) | 19 tests, 0 failures, 0 errors, 0 skipped; JaCoCo check passed (2026-11-30 20:22:23+02:00) | Full `verify` with CycloneDX 2.9.3 was slow/stalled in WSL after power events; split verify-equivalent evidence recorded. CI workflow added for full GitHub-side verify/DC. |
-| JaCoCo line/branch coverage | `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` | Pass (measured) | INSTRUCTION 2996/4561 (65.69%), LINE 530/776 (68.30%), BRANCH 135/270 (50.00%) from `target/site/jacoco/jacoco.xml` (2026-11-30 20:22:23+02:00) | Ratchets pass (LINE>=0.53, BRANCH>=0.45). LINE/INSTR below prior baseline due class/surface change after Vaadin/reactor-netty bumps; thresholds not lowered. |
-| PIT mutation | `mvn -B -DskipITs org.pitest:pitest-maven:mutationCoverage` (full scope) | Pass baseline / ratcheted (measured) | `target/pit-reports/mutations.xml`: 286 mutations, 64 KILLED, 123 SURVIVED, 99 NO_COVERAGE, 22.38% mutation score | Ratchet set in `pom.xml`: `<mutationThreshold>22</mutationThreshold>`. Scope `com.codeinsight.analyzer.*`, excludes `ui.*` and `CodeInsightApplication`. |
-| Real Postgres IT | `DOCKER_API_VERSION=1.44 TESTCONTAINERS_RYUK_DISABLED=true mvn -B -Dtest=RepoCachePostgresIT -DfailIfNoSpecifiedTests=false test` | Pass (measured) | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0` | Testcontainers 1.21.4, Postgres 16. Validates bytea store/restore. |
-| Neon Postgres smoke | Neon MCP + env-gated tests | Partial (measured infra / not app-smoked) | Neon project `codeinsight-analyzer-java` (`super-lab-15794175`, `org-little-forest-43888334`, `aws-us-east-2`, PG18) created via Neon MCP | App-level Neon smoke not run; credentials not committed. |
-| Docker image build | `docker build --no-cache -t codeinsight-analyzer-java:local .` | Pass (measured) | Image `codeinsight-analyzer-java:local` rebuilt after dependency remediations | Runtime-only Dockerfile uses prebuilt jar. |
-| Docker compose smoke | `docker compose -f docker-compose.smoke.yml up -d --build` + curl | Pass (measured) | `GET /actuator/health` => `{"status":"UP"}`, `GET /` => `200` | Smoke stack torn down after verification. |
-| Render deploy smoke | Render MCP/API | Blocked | N/A | No `codeinsight-analyzer-java` Render service configured; `git remote -v` empty. Requires push to target repo and Render env vars/secrets confirmation. |
-| Semgrep | `semgrep scan --config p/java --config p/spring --json --output ...` | Pass (measured) | `0 findings` (Semgrep 1.182.1) | Scanned `src/main/java`. |
-| Gitleaks | `docker run --rm -v "$(pwd)":/repo zricethezav/gitleaks:latest ...` | Pass (measured) | `no leaks found`, 5 commits scanned, report `target/gitleaks.json` | Dockerized scan. |
-| SpotBugs | `mvn -B -DskipITs spotbugs:check` | Pass (measured) | `BugInstance size is 0` in `target/spotbugsXml.xml` | 19 prior findings remediated. |
-| ZAP baseline | `docker run --rm --network host -v ... ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:18080 -I -m 2` | Pass with warnings (measured) | `FAIL-NEW: 0, WARN-NEW: 11, PASS: 57`; reports `target/zap/zap.html`, `target/zap/zap.json` | Baseline passive scan only; not a full DAST. |
-| Trivy image vuln scan | `docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/trivy aquasec/trivy:latest image --scanners vuln --severity HIGH,CRITICAL ...` | Partial (measured) | 2 CRITICAL residuals in `org.springframework:spring-webmvc:6.2.19`: CVE-2026-47884, CVE-2026-47890 (fixed 7.0.9) | Java DB downloaded/used. Remediations applied: Boot 3.5.14, Spring Framework 6.2.19, Tomcat 10.1.59, Netty 1.137.Final, Jackson 2.21.7, Guava 33.7.2-jre, Micrometer 1.15.12, commons-fileupload2 2.0.0-M5, postgresql 42.7.12, jsoup 1.23.2, Vaadin 24.7.20 (flow-server 24.7.21). Reactor-netty pinned 1.2.18. **Accepted residual risk (simple):** fixed version 7.0.9 is Spring Framework 7.x major line, incompatible with current Boot 3.5.x/Spring 6.2.x stack; no `XsltView`/XSLT view/SSE view usage found in `src/main/java`. Do not pin 7.x alone. Revisit during planned Boot 4/Framework 7 migration. |
-| OWASP Dependency-Check | GitHub Actions `dependency-check` job (owasp/dependency-check-maven with `NVD_API_KEY` secret) | Pending on GitHub (configured) | `.github/workflows/ci.yml` added; suppression `dependency-check-suppressions.xml` added for evidence-based reactor-netty 1.2.x CPE false positive. Local raw report before suppression: 172 vulns (24C/76H/66M/6L), 144 reactor-netty CPE FP, 28 real; real CRITICALs in spring-core 6.2.19. | Local heavy DC run deferred by user to GitHub due WSL power/CPU constraints; NVD key configured in repo secrets by user. |
+## Current local verification (2026-11-30)
+| Item | Status | Evidence |
+|---|---|---|
+| `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` (with `VAADIN_OFFLINE_KEY`) | PASS | 22 tests, 0 failures, 0 errors, 0 skipped. JaCoCo LINE 68.30% (530/776), BRANCH 50.00% (135/270), INSTR 65.69% (2996/4561). Ratchets pass: LINE>=0.53, BRANCH>=0.45. |
+| Targeted UI tests | PASS | `MainLayoutTest`, `RunDetailViewTest`, `AnalyzeViewTest`, `CacheStatusViewTest`, `RunsViewTest` (6 tests). |
+| Semgrep `p/java,p/spring` | PASS | 0 findings. |
+| Gitleaks | PASS | No leaks. |
+| SpotBugs | PASS | 0 bugs. |
+| ZAP baseline | PASS (new) | FAIL-NEW 0, WARN-NEW 11, PASS 57. |
+| Trivy image scan (rebuilt image) | KNOWN RISK | 2 CRITICAL in `spring-webmvc 6.2.19` (CVE-2026-47884, CVE-2026-47890; fixed 7.0.9, Boot/Framework major migration). OS 0 HIGH/CRITICAL. |
+| PIT mutation baseline | MEASURED | 286 mutations, 64 killed, 123 survived, 99 no_coverage, 22.38%; threshold 22 (`failWhenNoMutations=false`). |
 
-## Dependency Remediation Evidence (2026-11-29)
+## CI evidence
+- PR: https://github.com/samirmina/CodeInsight_Analyzer/pull/1 (`feature/java-vaadin-port` -> `java-port-base`)
+- Run: https://github.com/samirmina/CodeInsight_Analyzer/actions/runs/46509355045 (green, 2026-11-30)
+  - build-test: success
+  - security-scan: success
+  - dependency-check: success
 
-| Component | Before | After | Source |
-|---|---:|---:|---|
-| Spring Boot parent | 3.5.0 | 3.5.14 | `pom.xml` |
-| spring-webmvc | 6.2.7 | 6.2.19 | Trivy, dependency tree |
-| tomcat-embed-core | 10.1.41 | 10.1.59 | dependency pin |
-| netty-* | 4.1.119.Final | 4.1.137.Final | dependency tree |
-| jackson-core/databind | 2.18.x/2.21.2 observed | 2.21.7 | dependency tree / Trivy |
-| guava | 33.4.0-jre | 33.7.2-jre | dependency tree / Trivy |
-| micrometer-core | 1.15.11 | 1.15.12 | dependency tree / Trivy |
-| postgresql | 42.7.5 | 42.7.12 | pom pin |
-| jsoup | 1.18.3 | 1.23.2 | pom pin |
-| commons-fileupload2 | transitive vulnerable | 2.0.0-M5 | pom pin |
+## Dependency-Check (CI artifact, run 46509355045)
+- Artifact: `dependency-check-report` (`dependency-check-report.json/html`, 2026-11-30T19:39:25Z)
+- Measured: **201 dependencies scanned, 43 vulnerabilities (7 CRITICAL, 10 HIGH, 24 MEDIUM, 2 LOW)**.
 
-## Ratchet Policy
+| Dependency | Vulns | Severities | CVEs / Notes | Disposition |
+|---|---:|---|---|---|
+| `spring-core-6.2.19.jar` | 17 | C/H/M/L | CVE-2026-47884/47890/47891/47892/59313/59283/47885/47886/47888/47889/47893/59282/47883/47887/59281/59280/59314 | **Residual risk**. 6.2.19 is latest 6.2.x; fixed versions require Framework 7 / Boot 4 migration. Major upgrade planned separately. |
+| `spring-security-core-6.5.10.jar` | 10 | C/H/M | CVE-2026-59270/47838/40988/41707/47841/47842/41706/59276/41003/41694 | **Bumped locally to 6.5.11** (`536a1ca`/pending CI). Verify next DC run. |
+| `log4j-api-2.24.3.jar` | 3 | M | CVE-2026-34479/34477/49844 | **Bumped locally to log4j2 2.26.1** via property; verify next DC run. |
+| `spring-boot-3.5.14.jar` | 2 | M | CVE-2026-41001/40992 | **Bumped locally to Boot 3.5.16**; verify next DC run. |
+| `spring-boot-starter-data-jpa-3.5.14.jar` | 2 | M | CVE-2026-41001/40992 | **Bumped locally to Boot 3.5.16**; verify next DC run. |
+| `vaadin-core-24.7.20.jar` | 2 | M/L | CVE-2026-2742/2741 | **Needs triage/remediation**. Check 24.7.x/24.8+ compatibility and Vaadin advisory applicability. Not auto-bumped in this pass. |
+| `netty-codec-memcache/mqtt/transport-4.1.137.Final.jar` | 3 | M | CVE-2026-89044 | **Bumped locally to Netty 4.1.141.Final**; verify next DC run. |
+| `org.eclipse.jgit-7.2.0...jar` | 1 | M | CVE-2025-4949 | **Bumped locally to 7.8.1.202611041320-r**; verify next DC run. |
+| `reactor-netty-core-1.2.18.jar` | 1 | M | CVE-2026-47874 | **Real CVE, not CPE FP**. CPE suppression kept only for `cpe:/a:netty:netty` misidentification. Remediation requires compatible reactor-netty fix; evaluate bump after confirming Boot 3.5.16 compatibility. |
+| `spring-data-jpa-3.5.12.jar` | 1 | M | CVE-2026-47834 | **Bumped locally to Spring Data BOM 2025.0.13**; verify next DC run. |
+| `vaadin-dev-bundle-24.7.20.jar: generated-flow-imports...js` | 1 | M | CVE-2021-3163 (Quill/slab) | **Suspected FP / dev-bundle scope**; requires evidence-based triage before suppression. Not suppressed. |
 
-- Coverage/mutation thresholds may only increase from measured baselines.
-- Current ratchets: JaCoCo LINE>=0.53, BRANCH>=0.45; PIT mutationThreshold>=22%.
+## AGENTS 5.2 test-type status
+| Type | Status | Evidence / Next |
+|---|---|---|
+| Unit | Measured | JUnit 5 tests pass locally/CI. |
+| Integration | Partial | Testcontainers/Postgres/Flyway tests exist; needs broader coverage. |
+| Component | Partial | Service-level tests exist; expand boundaries. |
+| API/REST | N/A currently | No REST controllers exposed; Vaadin UI app. Document if endpoints added. |
+| Contract | Not measured | Add Pact/Spring Cloud Contract only when external contract exists. |
+| E2E | Not measured | Add Playwright for Java against running app. |
+| UI | Partial | Karibu tests for Analyze/Runs/RunDetail/MainLayout/CacheStatus. |
+| System | Not measured | Full system run against requirements pending. |
+| Acceptance/BDD | Not measured | Add Cucumber scenarios incrementally. |
+| Smoke | Partial | Docker/ZAP smoke; post-deploy Render smoke pending explicit confirmation. |
+| Sanity | Measured | Targeted test subsets run during changes. |
+| Regression | Partial | Existing tests + CI; add failing-case regressions per bug. |
+| Exploratory | Not measured | Manual session; log findings as issues. |
+
+## Blockers / pending confirmation
+- **Render/Neon deploy smoke**: blocked pending explicit user confirmation. No deploy/secrets wiring performed.
+- **CI DC re-run**: pending after push of dependency/test updates; use artifact evidence before changing dispositions.
