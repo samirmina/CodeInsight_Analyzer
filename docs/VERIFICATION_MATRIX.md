@@ -19,22 +19,18 @@
   - security-scan: success
   - dependency-check: success
 
-## Dependency-Check (CI artifact, run 46509355045)
-- Artifact: `dependency-check-report` (`dependency-check-report.json/html`, 2026-11-30T19:39:25Z)
-- Measured: **201 dependencies scanned, 43 vulnerabilities (7 CRITICAL, 10 HIGH, 24 MEDIUM, 2 LOW)**.
+## Dependency-Check (CI artifact, run 46515560843, head ea1606d)
+- Artifact: `dependency-check-report` (`dependency-check-report.json/html`, 2026-11-30)
+- Measured: **201 dependencies scanned, 27 vulnerabilities (7 CRITICAL, 8 HIGH, 10 MEDIUM, 2 LOW)**.
+- Delta vs run 46509355045 (43 vulns): **-16** after dependency bumps; Boot/log4j/JGit/Netty/boot-starter-data-jpa CVEs cleared; spring-security reduced 10->5.
 
 | Dependency | Vulns | Severities | CVEs / Notes | Disposition |
 |---|---:|---|---|---|
-| `spring-core-6.2.19.jar` | 17 | C/H/M/L | CVE-2026-47884/47890/47891/47892/59313/59283/47885/47886/47888/47889/47893/59282/47883/47887/59281/59280/59314 | **Residual risk**. 6.2.19 is latest 6.2.x; fixed versions require Framework 7 / Boot 4 migration. Major upgrade planned separately. |
-| `spring-security-core-6.5.10.jar` | 10 | C/H/M | CVE-2026-59270/47838/40988/41707/47841/47842/41706/59276/41003/41694 | **Bumped locally to 6.5.11** (`536a1ca`/pending CI). Verify next DC run. |
-| `log4j-api-2.24.3.jar` | 3 | M | CVE-2026-34479/34477/49844 | **Bumped locally to log4j2 2.26.1** via property; verify next DC run. |
-| `spring-boot-3.5.14.jar` | 2 | M | CVE-2026-41001/40992 | **Bumped locally to Boot 3.5.16**; verify next DC run. |
-| `spring-boot-starter-data-jpa-3.5.14.jar` | 2 | M | CVE-2026-41001/40992 | **Bumped locally to Boot 3.5.16**; verify next DC run. |
-| `vaadin-core-24.7.20.jar` | 2 | M/L | CVE-2026-2742/2741 | **Needs triage/remediation**. Check 24.7.x/24.8+ compatibility and Vaadin advisory applicability. Not auto-bumped in this pass. |
-| `netty-codec-memcache/mqtt/transport-4.1.137.Final.jar` | 3 | M | CVE-2026-89044 | **Bumped locally to Netty 4.1.141.Final**; verify next DC run. |
-| `org.eclipse.jgit-7.2.0...jar` | 1 | M | CVE-2025-4949 | **Bumped locally to 7.8.1.202611041320-r**; verify next DC run. |
-| `reactor-netty-core-1.2.18.jar` | 1 | M | CVE-2026-47874 | **Real CVE, not CPE FP**. CPE suppression kept only for `cpe:/a:netty:netty` misidentification. Remediation requires compatible reactor-netty fix; evaluate bump after confirming Boot 3.5.16 compatibility. |
-| `spring-data-jpa-3.5.12.jar` | 1 | M | CVE-2026-47834 | **Bumped locally to Spring Data BOM 2025.0.13**; verify next DC run. |
+| `spring-core-6.2.19.jar` | 17 | C/H/M/L | CVE-2026-47884/47890/47891/47892/59313/59283/47885/47886/47888/47889/47893/59282/47883/47887/59281/59280/59314 | **Residual risk**. 6.2.19 is latest 6.2.x; fixed versions require Framework 7 / Boot 4 major migration. Major upgrade planned separately. |
+| `spring-security-core-6.5.11.jar` | 5 | C/H/M | CVE-2026-59270/41707/47841/47842/59276 | **Residual/triage**. 6.5.11 is latest 6.5.x at time of check; monitor for 6.5.12+ or advisory mitigation. Reduced from 10. |
+| `vaadin-core-24.7.20.jar` | 2 | M/L | CVE-2026-2742/2741 | **Needs triage/remediation**. 24.7.20 is latest 24.7.x checked; assess 24.8+ compatibility / advisory applicability before bump. |
+| `reactor-netty-core-1.2.18.jar` | 1 | M | CVE-2026-47874 | **Real CVE, not CPE FP**. CPE suppression remains CPE-only. 1.2.18 is latest 1.2.x checked; evaluate 1.3.x/Boot compatibility carefully. |
+| `spring-data-jpa-3.5.13.jar` | 1 | M | CVE-2026-47834 | **Residual/triage**. 3.5.13 latest 3.5.x checked via Spring Data BOM 2025.0.13; monitor patch. |
 | `vaadin-dev-bundle-24.7.20.jar: generated-flow-imports...js` | 1 | M | CVE-2021-3163 (Quill/slab) | **Suspected FP / dev-bundle scope**; requires evidence-based triage before suppression. Not suppressed. |
 
 ## AGENTS 5.2 test-type status
