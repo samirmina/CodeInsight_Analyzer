@@ -19,7 +19,7 @@
 
     <properties>
         <java.version>21</java.version>
-        <vaadin.version>24.7.3</vaadin.version>
+        <vaadin.version>24.7.20</vaadin.version>
         <javaparser.version>3.26.4</javaparser.version>
         <jacoco.version>0.8.13</jacoco.version>
         <archunit.version>1.4.0</archunit.version>
@@ -36,7 +36,9 @@
     <spring-data-bom.version>2025.0.12</spring-data-bom.version>
     <tomcat.version>10.1.59</tomcat.version>
     <netty.version>4.1.137.Final</netty.version>
+    <reactor-netty.version>1.2.18</reactor-netty.version>
     <jackson-bom.version>2.21.7</jackson-bom.version>
+    <cyclonedx.skip>false</cyclonedx.skip>
     <guava.version>33.7.2-jre</guava.version>
     <micrometer.version>1.15.12</micrometer.version>
         <maven.compiler.release>21</maven.compiler.release>
@@ -94,6 +96,21 @@
                 <version>${netty.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty-core</artifactId>
+                <version>${reactor-netty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty-http</artifactId>
+                <version>${reactor-netty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty</artifactId>
+                <version>${reactor-netty.version}</version>
             </dependency>
       <dependency>
         <groupId>com.google.guava</groupId>
@@ -311,7 +328,7 @@
             <plugin>
                 <groupId>org.cyclonedx</groupId>
                 <artifactId>cyclonedx-maven-plugin</artifactId>
-                <version>2.9.1</version>
+                <version>2.9.3</version>
                 <executions>
                     <execution>
                         <phase>verify</phase>
@@ -325,6 +342,7 @@
                     <outputFormat>all</outputFormat>
                     <outputName>bom</outputName>
                     <outputDirectory>${project.build.directory}/sbom</outputDirectory>
+                    <skip>${cyclonedx.skip}</skip>
                 </configuration>
             </plugin>
         </plugins>
