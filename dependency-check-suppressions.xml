@@ -5,10 +5,10 @@
       Dependency-Check 12.1.1 misidentifies Project Reactor artifacts
       reactor-netty / reactor-netty-core / reactor-netty-http 1.2.x as
       CPE cpe:/a:netty:netty:1.2.x (old Netty 1.x). Actual Netty libraries in
-      this application are io.netty:netty-* 4.1.137.Final, managed by netty-bom.
-      Evidence: target/dependency-check-suppressed/dependency-check-report.json
-      shows vulnerabilityIds cpe:2.3:a:netty:netty:1.2.18:*:*:*:*:*:*:* on
-      reactor-netty 1.2.18 artifacts only.
+      this application are io.netty:netty-* 4.1.x, managed by netty-bom.
+      Evidence: CI run 46509355045 DC artifact showed CPE false positives
+      previously on reactor-netty 1.2.18. Real non-CPE CVEs must not be
+      suppressed by this rule.
       Review when reactor-netty major/minor changes or DC CPE mapping changes.
     -->
     <suppress until="2027-06-30Z">
