@@ -24,8 +24,13 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Configure Vaadin offline key
+        if: env.VAADIN_OFFLINE_KEY != ''
+        run: |
+          mkdir -p ~/.vaadin
+          printf '%s' "$VAADIN_OFFLINE_KEY" > ~/.vaadin/offlineKey
       - name: Maven verify
-        run: mvn -B -DskipITs -Dcyclonedx.skip=false verify
+        run: mvn -B -DskipITs -Dcyclonedx.skip=false -Dvaadin.offlineKey="${VAADIN_OFFLINE_KEY}" verify
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,7 +86,7 @@ jobs:
         with:
           config: p/java p/spring
       - name: Trivy filesystem scan
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@0.35.0
         with:
           scan-type: fs
           scan-ref: .
