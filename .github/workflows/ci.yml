@@ -29,7 +29,9 @@ jobs:
         run: |
           mkdir -p ~/.vaadin
           printf '%s' "$VAADIN_OFFLINE_KEY" > ~/.vaadin/offlineKey
-          printf '%s' "$VAADIN_OFFLINE_KEY" > ~/.vaadin/proKey
+          if printf '%s' "$VAADIN_OFFLINE_KEY" | grep -q '"proKey"'; then
+            printf '%s' "$VAADIN_OFFLINE_KEY" > ~/.vaadin/proKey
+          fi
       - name: Maven verify
         run: mvn -B -DskipITs -Dcyclonedx.skip=false -Dvaadin.offlineKey="${VAADIN_OFFLINE_KEY}" verify
       - name: Upload test reports
