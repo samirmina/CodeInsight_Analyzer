@@ -1,10 +1,11 @@
 # Verification Matrix (Measured Evidence)
 
-## Current local verification (2026-11-30)
+## Current local verification (2026-12-01)
 | Item | Status | Evidence |
 |---|---|---|
-| `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` (with `VAADIN_OFFLINE_KEY`) | PASS | 22 tests, 0 failures, 0 errors, 0 skipped. JaCoCo LINE 68.30% (530/776), BRANCH 50.00% (135/270), INSTR 65.69% (2996/4561). Ratchets pass: LINE>=0.53, BRANCH>=0.45. |
+| `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` (with `VAADIN_OFFLINE_KEY`) | PASS | 24 tests, 0 failures, 0 errors, 0 skipped. JaCoCo LINE 81.19% (630/776), BRANCH 51.48% (139/270), INSTR 81.19% (3703/4561). Ratchets pass: LINE>=0.80, BRANCH>=0.50. |
 | Targeted UI tests | PASS | `MainLayoutTest`, `RunDetailViewTest`, `AnalyzeViewTest`, `CacheStatusViewTest`, `RunsViewTest` (6 tests). |
+| Service/registry tests | PASS | `AnalysisRunRegistryTest`, `RepoCacheMetricsTest` added. |
 | Semgrep `p/java,p/spring` | PASS | 0 findings. |
 | Gitleaks | PASS | No leaks. |
 | SpotBugs | PASS | 0 bugs. |
@@ -36,19 +37,19 @@
 ## AGENTS 5.2 test-type status
 | Type | Status | Evidence / Next |
 |---|---|---|
-| Unit | Measured | JUnit 5 tests pass locally/CI. |
-| Integration | Partial | Testcontainers/Postgres/Flyway tests exist; needs broader coverage. |
-| Component | Partial | Service-level tests exist; expand boundaries. |
-| API/REST | N/A currently | No REST controllers exposed; Vaadin UI app. Document if endpoints added. |
-| Contract | Not measured | Add Pact/Spring Cloud Contract only when external contract exists. |
-| E2E | Not measured | Add Playwright for Java against running app. |
+| Unit | Measured | JUnit 5 tests pass locally/CI (24 tests, 0 failures). |
+| Integration | Partial | Testcontainers/Postgres/Flyway/cache eviction tests exist; broader DB/service integration still needed. |
+| Component | Partial | Service-level tests exist (`AnalysisRunRegistryTest`, `RepoCacheMetricsTest`, git/service tests); expand boundaries. |
+| API/REST | N/A (2026-12-01) | No REST controllers exposed; Vaadin server-side UI only. Revisit if REST endpoints added. |
+| Contract | N/A (2026-12-01) | No external API consumer/provider contract in scope. Add Pact/Spring Cloud Contract when a contract exists. |
+| E2E | Not measured | Add Playwright for Java against running app; no E2E suite run. |
 | UI | Partial | Karibu tests for Analyze/Runs/RunDetail/MainLayout/CacheStatus. |
-| System | Not measured | Full system run against requirements pending. |
-| Acceptance/BDD | Not measured | Add Cucumber scenarios incrementally. |
-| Smoke | Partial | Docker/ZAP smoke; post-deploy Render smoke pending explicit confirmation. |
-| Sanity | Measured | Targeted test subsets run during changes. |
-| Regression | Partial | Existing tests + CI; add failing-case regressions per bug. |
-| Exploratory | Not measured | Manual session; log findings as issues. |
+| System | Not measured | Full system requirements run not executed. |
+| Acceptance/BDD | Not measured | No Cucumber/BDD scenarios; add incrementally. |
+| Smoke | Partial | Docker/ZAP smoke measured; post-deploy Render smoke blocked pending explicit confirmation. |
+| Sanity | Measured | Targeted subsets run during changes (`MainLayoutTest`, `RunDetailViewTest`, etc.). |
+| Regression | Partial | Existing tests + CI green; add failing-case regressions per bug. |
+| Exploratory | Not measured | Manual exploratory session not logged as issues in this pass. |
 
 ## Blockers / pending confirmation
 - **Render/Neon deploy smoke**: blocked pending explicit user confirmation. No deploy/secrets wiring performed.
