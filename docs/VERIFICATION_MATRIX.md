@@ -3,9 +3,10 @@
 ## Current local verification (2026-12-01)
 | Item | Status | Evidence |
 |---|---|---|
-| `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` (with `VAADIN_OFFLINE_KEY`) | PASS | 25 tests, 0 failures, 0 errors, 0 skipped. JaCoCo LINE 85.05% (660/776), BRANCH 54.81% (148/270), INSTR 85.77% (3912/4561). Ratchets pass: LINE>=0.84, BRANCH>=0.53. |
+| `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` (with `VAADIN_OFFLINE_KEY`) | PASS | 25 tests, 0 failures, 0 errors, 0 skipped (local). JaCoCo LINE 85.05% (660/776), BRANCH 54.81% (148/270), INSTR 85.77% (3912/4561). Ratchets pass: LINE>=0.84, BRANCH>=0.53. |
 | Targeted UI tests | PASS | `MainLayoutTest`, `RunDetailViewTest`, `AnalyzeViewTest`, `CacheStatusViewTest`, `RunsViewTest` (6 tests). |
-| Service/registry tests | PASS | `AnalysisRunRegistryTest`, `RepoCacheMetricsTest` added. |
+| Service/registry tests | PASS | `AnalysisRunRegistryTest`, `RepoCacheMetricsTest`, expanded `RuleEngineTest`. |
+| Smoke (@SpringBootTest context load) | Not retained | `SmokeApplicationTest` created locally and renamed to `.disabled` (45s) to avoid slow CI/flaky boot; not a measured gate. Reintroduce only if needed with a fast slice or dedicated smoke job. |
 | Semgrep `p/java,p/spring` | PASS | 0 findings. |
 | Gitleaks | PASS | No leaks. |
 | SpotBugs | PASS | 0 bugs. |
@@ -46,7 +47,7 @@
 | UI | Partial | Karibu tests for Analyze/Runs/RunDetail/MainLayout/CacheStatus. |
 | System | Not measured | Full system requirements run not executed. |
 | Acceptance/BDD | Not measured | No Cucumber/BDD scenarios; add incrementally. |
-| Smoke | Partial | Docker/ZAP smoke measured; post-deploy Render smoke blocked pending explicit confirmation. |
+| Smoke | Partial (2026-12-01) | Docker/ZAP smoke measured. Lightweight Spring context smoke test attempted (PASS, 45s) and renamed `.disabled` to avoid CI drag; post-deploy Render smoke blocked pending explicit confirmation. |
 | Sanity | Measured | Targeted subsets run during changes (`MainLayoutTest`, `RunDetailViewTest`, etc.). |
 | Regression | Partial | Existing tests + CI green; add failing-case regressions per bug. |
 | Exploratory | Not measured | Manual exploratory session not logged as issues in this pass. |
