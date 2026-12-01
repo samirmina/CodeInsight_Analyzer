@@ -2,7 +2,11 @@ FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B -DskipTests -DskipITs -Dcyclonedx.skip=true -Pproduction clean package
+ARG VAADIN_OFFLINE_KEY
+ENV VAADIN_OFFLINE_KEY=${VAADIN_OFFLINE_KEY}
+RUN mkdir -p /root/.vaadin && \
+    if [ -n "$VAADIN_OFFLINE_KEY" ]; then printf '%s' "$VAADIN_OFFLINE_KEY" > /root/.vaadin/proKey; fi && \
+    mvn -B -DskipTests -DskipITs -Dcyclonedx.skip=true -Pproduction clean package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
