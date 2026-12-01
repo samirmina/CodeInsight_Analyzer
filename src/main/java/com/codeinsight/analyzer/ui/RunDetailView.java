@@ -4,9 +4,12 @@ import com.codeinsight.analyzer.domain.AnalysisReport;
 import com.codeinsight.analyzer.domain.QualityFinding;
 import com.codeinsight.analyzer.domain.Severity;
 import com.codeinsight.analyzer.service.analysis.AnalysisRunRegistry;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
@@ -19,8 +22,15 @@ import com.vaadin.flow.router.BeforeEvent;
 import com.vaadin.flow.router.HasUrlParameter;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.StreamResource;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Route(value = "runs/detail", layout = MainLayout.class)
 @PageTitle("Run Detail | CodeInsight Analyzer")
@@ -29,10 +39,16 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
     private static final long serialVersionUID = 1L;
 
     private final transient AnalysisRunRegistry registry;
+    private final transient ObjectMapper objectMapper;
     private String runId;
 
     public RunDetailView(AnalysisRunRegistry registry) {
+        this(registry, new ObjectMapper().findAndRegisterModules());
+    }
+
+    RunDetailView(AnalysisRunRegistry registry, ObjectMapper objectMapper) {
         this.registry = registry;
+        this.objectMapper = objectMapper;
         setSizeFull();
         setPadding(true);
     }
@@ -71,6 +87,13 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
         add(new Paragraph("Scanned: " + report.summary().scannedFiles() + ", Ignored: " + report.summary().ignoredFiles()
                 + ", Unsupported: " + report.summary().unsupportedFiles() + ", Oversized/limit: " + report.summary().oversizedFiles()
                 + ", Unreadable: " + report.summary().unreadableFiles() + ", Parse errors: " + report.summary().parseErrorFiles()));
+
+        add(new H3("Insights"));
+        add(new Paragraph("Severity counts: " + countBySeverity(report)));
+        add(new Paragraph("Category counts: " + countByCategory(report)));
+        add(new Paragraph("Rule counts: " + countByRule(report)));
+        add(new Paragraph("Top files by findings: " + topFiles(report)));
+        add(buildJsonExport(report));
 
         add(new H3("Findings"));
         ComboBox<Severity> severityFilter = new ComboBox<>("Severity");
@@ -113,6 +136,60 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
         Pre notes = new Pre(String.join("\n", report.notes()));
         notes.setWidthFull();
         add(notes);
+    }
+
+    private Anchor buildJsonExport(AnalysisReport report) {
+        String filename = "analysis-report-" + safeId(report.id()) + ".json";
+        StreamResource resource = new StreamResource(filename, () -> {
+            try {
+                byte[] bytes = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(report);
+                return new ByteArrayInputStream(bytes);
+            } catch (JsonProcessingException e) {
+                return new ByteArrayInputStream(("{\"error\":\"Failed to serialize report\"}").getBytes(StandardCharsets.UTF_8));
+            }
+        });
+        resource.setContentType("application/json");
+        Anchor anchor = new Anchor(resource, "Download JSON report");
+        anchor.getElement().setAttribute("download", true);
+        return anchor;
+    }
+
+    private String countBySeverity(AnalysisReport report) {
+        Map<String, Long> counts = report.findings().stream()
+                .collect(Collectors.groupingBy(f -> String.valueOf(f.getSeverity()), LinkedHashMap::new, Collectors.counting()));
+        return counts.isEmpty() ? "none" : counts.toString();
+    }
+
+    private String countByCategory(AnalysisReport report) {
+        Map<String, Long> counts = report.findings().stream()
+                .collect(Collectors.groupingBy(f -> String.valueOf(f.getCategory()), LinkedHashMap::new, Collectors.counting()));
+        return counts.isEmpty() ? "none" : counts.toString();
+    }
+
+    private String countByRule(AnalysisReport report) {
+        Map<String, Long> counts = report.findings().stream()
+                .collect(Collectors.groupingBy(QualityFinding::getRuleName, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder()).thenComparing(Map.Entry.comparingByKey()))
+                .limit(10)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
+        return counts.isEmpty() ? "none" : counts.toString();
+    }
+
+    private String topFiles(AnalysisReport report) {
+        Map<String, Long> counts = report.findings().stream()
+                .filter(f -> f.getFilePath() != null && !f.getFilePath().isBlank())
+                .collect(Collectors.groupingBy(QualityFinding::getFilePath, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue(Comparator.reverseOrder()).thenComparing(Map.Entry.comparingByKey()))
+                .limit(5)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
+        return counts.isEmpty() ? "none" : counts.toString();
+    }
+
+    private String safeId(String id) {
+        if (id == null || id.isBlank()) return "unknown";
+        return id.replaceAll("[^a-zA-Z0-9_-]", "_");
     }
 
     private boolean containsIgnoreCase(String value, String query) {

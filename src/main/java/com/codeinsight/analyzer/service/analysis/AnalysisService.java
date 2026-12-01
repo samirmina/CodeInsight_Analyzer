@@ -127,6 +127,11 @@ public class AnalysisService {
                 notes.add("Scan guardrails: ignored=" + scanStats.ignoredFiles() + ", unsupported=" + scanStats.unsupportedFiles()
                         + ", oversized/skipped-by-limit=" + scanStats.oversizedFiles() + ", unreadable=" + scanStats.unreadableFiles() + ".");
             }
+            long javaFiles = analyzedFiles.stream().filter(f -> "java".equals(f.language())).count();
+            long javaParsed = javaFiles - parseErrors.size();
+            if (javaFiles > 0) {
+                notes.add("Java AST parsed " + Math.max(javaParsed, 0) + "/" + javaFiles + " Java files.");
+            }
             if (!parseErrors.isEmpty()) {
                 notes.add("Java parse diagnostics: " + parseErrors.size() + " file(s) had parse issues; results may be partial.");
                 parseErrors.stream().limit(5).forEach(err -> notes.add("Parse diagnostic: " + err));

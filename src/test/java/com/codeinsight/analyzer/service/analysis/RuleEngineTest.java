@@ -6,6 +6,8 @@ import com.codeinsight.analyzer.service.analysis.rules.ComplexityRules;
 import com.codeinsight.analyzer.service.analysis.rules.SolidRules;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -50,5 +52,22 @@ class RuleEngineTest {
 
         ParsedDeclaration noisy = new ParsedDeclaration("noisy", "METHOD", 1, 20, 1, 7);
         assertThat(CodeSmellRules.longParameterList(5).evaluate(file, List.of(noisy))).hasSize(1);
+    }
+
+    @Test
+    void detectsEmptyCatchAndExcessiveMethods() {
+        String content = "class C { void a(){} void b(){} void c(){ try{} catch(Exception e){} } }";
+        SourceFile file = new SourceFile(Path.of("C.java"), "C.java", "java", content.length(), content);
+        List<ParsedDeclaration> decls = new ArrayList<>();
+        decls.add(new ParsedDeclaration("C", "CLASS", 1, 30, 1, 0));
+        for (int i = 0; i < 21; i++) decls.add(new ParsedDeclaration("m" + i, "METHOD", 2 + i, 2 + i, 1, 0));
+        var findings = new RuleEngine().evaluate(file, decls);
+        assertThat(findings).anyMatch(f -> "SMELL-003".equals(f.getRuleId()));
+        assertThat(findings).anyMatch(f -> "SMELL-004".equals(f.getRuleId()));
+    }
+
+    @Test
+    void ruleCountIncludesNewRules() {
+        assertThat(new RuleEngine().ruleCount()).isEqualTo(9);
     }
 }
