@@ -62,6 +62,15 @@
 | Deployment checks | Partial (2026-12-01) | Docker image build/smoke and ZAP measured locally; container scan measured. Render/Neon post-deploy smoke blocked pending explicit confirmation. |
 | UI/Web a11y/visual/responsive/cross-browser/perf | Not measured (2026-12-01) | No axe/visual regression/responsive/cross-browser/web-perf run. Next: add Playwright+axe smoke when E2E harness added. |
 
+## Phase 4 deploy smoke (2026-12-01, user confirmed)
+| Item | Status | Evidence |
+|---|---|---|
+| Render service | LIVE | `srv-dc72jugn74is73ed9ojg` (`codeinsight-analyzer-java`, Oregon, Docker, autoDeploy off), URL https://codeinsight-analyzer-java.onrender.com |
+| Neon DB wiring | CONFIGURED | Neon project `super-lab-15794175` (`codeinsight-analyzer-java`, aws-us-east-2); Render env vars set for production profile/DB connection (values not recorded). |
+| Deploy | LIVE | `dep-dc72q4gn74is73edt9kg` commit `cb00ae2` status `live`, finished 2026-12-01T02:14:41Z. Prior failures: `dep-dc72juon74is73ed9ps0` build_failed (Dockerfile expected prebuilt target), `dep-dc72komk1f9s738c64e0` build_failed (Vaadin offline key missing in Docker build). |
+| Smoke `/actuator/health` | PASS | `{"status":"UP","groups":["liveness","readiness"]}` |
+| Smoke `/` | PASS | HTTP 200 |
+
 ## Blockers / pending confirmation
-- **Render/Neon deploy smoke**: blocked pending explicit user confirmation. No deploy/secrets wiring performed.
-- **CI DC re-run**: pending after push of dependency/test updates; use artifact evidence before changing dispositions.
+- **CI DC re-run for latest commits**: dependency-check artifact 46515560843 (head ea1606d) is the latest measured DC evidence; later commits were docs/test/Dockerfile changes, no dependency manifest change requiring re-triage beyond recorded residuals.
+- **Render deploy smoke**: completed with explicit user confirmation.
