@@ -45,16 +45,25 @@ public class AnalysisService {
     }
 
     public AnalysisReport analyze(AnalysisRequest request) throws java.io.IOException, org.eclipse.jgit.api.errors.GitAPIException {
+        return analyze(request, (progress, message) -> { });
+    }
+
+    public AnalysisReport analyze(AnalysisRequest request, java.util.function.BiConsumer<Integer, String> progress) throws java.io.IOException, org.eclipse.jgit.api.errors.GitAPIException {
         Instant started = Instant.now();
+        progress.accept(10, "Cloning repository...");
         GitRepositoryService.GitCheckout cloned = gitRepositoryService.cloneRepository("manual", request);
         try {
+            progress.accept(20, "Caching repository snapshot...");
             repoCacheService.store(request.repositoryUrl(), request.reference(), cloned.commit(), cloned.path());
+            progress.accept(30, "Scanning source files...");
             List<SourceFile> sourceFiles = sourceScanner.scan(cloned.path(), request.includeTests());
             List<AnalyzedFile> analyzedFiles = new ArrayList<>();
             List<QualityFinding> findings = new ArrayList<>();
             int totalClasses = 0;
             int totalMethods = 0;
 
+            int total = sourceFiles.size();
+            int processed = 0;
             for (SourceFile sourceFile : sourceFiles) {
                 FileMetrics metrics = metrics(sourceFile.content());
                 analyzedFiles.add(new AnalyzedFile(
@@ -74,7 +83,14 @@ public class AnalysisService {
                     totalMethods += (int) declarations.stream().filter(d -> "METHOD".equals(d.kind())).count();
                     findings.addAll(ruleEngine.evaluate(sourceFile, declarations));
                 }
+                processed++;
+                if (processed == 1 || processed == total || processed % 10 == 0) {
+                    int pct = 35 + (int) ((processed * 55L) / Math.max(total, 1));
+                    progress.accept(Math.min(pct, 90), "Analyzing files (" + processed + "/" + total + ")...");
+                }
             }
+
+            progress.accept(95, "Building report...");
 
             Map<String, Integer> langDist = analyzedFiles.stream()
                     .collect(Collectors.groupingBy(AnalyzedFile::language, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
