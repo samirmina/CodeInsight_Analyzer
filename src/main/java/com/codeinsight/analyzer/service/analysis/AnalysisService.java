@@ -56,9 +56,12 @@ public class AnalysisService {
             progress.accept(20, "Caching repository snapshot...");
             repoCacheService.store(request.repositoryUrl(), request.reference(), cloned.commit(), cloned.path());
             progress.accept(30, "Scanning source files...");
-            List<SourceFile> sourceFiles = sourceScanner.scan(cloned.path(), request.includeTests());
+            ScanResult scanResult = sourceScanner.scan(cloned.path(), request.includeTests());
+            List<SourceFile> sourceFiles = scanResult.files();
+            ScanResult.ScanStats scanStats = scanResult.stats();
             List<AnalyzedFile> analyzedFiles = new ArrayList<>();
             List<QualityFinding> findings = new ArrayList<>();
+            List<String> parseErrors = new ArrayList<>();
             int totalClasses = 0;
             int totalMethods = 0;
 
@@ -78,7 +81,9 @@ public class AnalysisService {
                 ));
 
                 if ("java".equals(sourceFile.language())) {
-                    List<ParsedDeclaration> declarations = javaSourceAnalyzer.parseDeclarations(sourceFile);
+                    JavaParseResult parseResult = javaSourceAnalyzer.parse(sourceFile);
+                    List<ParsedDeclaration> declarations = parseResult.declarations();
+                    parseErrors.addAll(parseResult.parseErrors());
                     totalClasses += (int) declarations.stream().filter(d -> "CLASS".equals(d.kind()) || "INTERFACE".equals(d.kind())).count();
                     totalMethods += (int) declarations.stream().filter(d -> "METHOD".equals(d.kind())).count();
                     findings.addAll(ruleEngine.evaluate(sourceFile, declarations));
@@ -109,12 +114,23 @@ public class AnalysisService {
                     totalClasses,
                     totalMethods,
                     langDist,
-                    critical, major, minor, smells
+                    critical, major, minor, smells,
+                    scanStats.scannedFiles(), scanStats.ignoredFiles(), scanStats.unsupportedFiles(),
+                    scanStats.oversizedFiles(), scanStats.unreadableFiles(), parseErrors.size()
             );
 
             List<String> notes = new ArrayList<>();
             notes.add("Every analysis run is treated as a new run; repository archive is stored for cache/eviction management.");
             notes.add("Java files receive AST/rule analysis; other supported languages receive file/size/LOC metrics only in this baseline.");
+            notes.add("Scan limits: max files=" + scanStats.scannedFiles() + " scanned (cap configured), max file size configured via codeinsight.scan.max-file-bytes.");
+            if (scanStats.ignoredFiles() > 0 || scanStats.unsupportedFiles() > 0 || scanStats.oversizedFiles() > 0 || scanStats.unreadableFiles() > 0) {
+                notes.add("Scan guardrails: ignored=" + scanStats.ignoredFiles() + ", unsupported=" + scanStats.unsupportedFiles()
+                        + ", oversized/skipped-by-limit=" + scanStats.oversizedFiles() + ", unreadable=" + scanStats.unreadableFiles() + ".");
+            }
+            if (!parseErrors.isEmpty()) {
+                notes.add("Java parse diagnostics: " + parseErrors.size() + " file(s) had parse issues; results may be partial.");
+                parseErrors.stream().limit(5).forEach(err -> notes.add("Parse diagnostic: " + err));
+            }
             if (langDist.keySet().stream().anyMatch(l -> !"java".equals(l))) {
                 notes.add("Non-Java files are detected but not deeply rule-analyzed yet.");
             }

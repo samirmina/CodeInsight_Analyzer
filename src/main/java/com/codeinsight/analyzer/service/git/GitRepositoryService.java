@@ -39,7 +39,13 @@ public class GitRepositoryService {
         String safeRef = sanitizeRef(request.reference());
         Path target = Files.createDirectories(workspaceRoot.resolve(runId)).resolve("repo");
         Files.createDirectories(target);
-        CloneCommand clone = Git.cloneRepository().setURI(uri.toString()).setDirectory(target.toFile()).setTimeout(cloneTimeoutSeconds);
+        CloneCommand clone = Git.cloneRepository()
+                .setURI(uri.toString())
+                .setDirectory(target.toFile())
+                .setDepth(1)
+                .setCloneAllBranches(false)
+                .setNoTags()
+                .setTimeout(cloneTimeoutSeconds);
         if (safeRef != null && !safeRef.isBlank()) {
             clone.setBranch(safeRef);
         }

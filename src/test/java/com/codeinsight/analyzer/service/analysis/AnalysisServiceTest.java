@@ -35,7 +35,7 @@ class AnalysisServiceTest {
         when(git.cloneRepository(anyString(), any())).thenReturn(new GitRepositoryService.GitCheckout(ws, "https://github.com/o/r", "abc123", 10L));
         when(cache.store(anyString(), any(), anyString(), any())).thenReturn(new RepoCacheEntry(UUID.randomUUID(),"u","r","abc123",Instant.now(),Instant.now(),10,new byte[]{1},"READY"));
 
-        AnalysisService service = new AnalysisService(git, cache, new SourceScanner(), new JavaSourceAnalyzer(), new RuleEngine());
+        AnalysisService service = new AnalysisService(git, cache, new SourceScanner(5000, 2_097_152L), new JavaSourceAnalyzer(), new RuleEngine());
         var report = service.analyze(new AnalysisRequest("https://github.com/o/r", "main", true));
 
         assertThat(report.resolvedCommit()).isEqualTo("abc123");

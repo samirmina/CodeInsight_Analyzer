@@ -68,6 +68,9 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
         add(new Paragraph("Duration: " + report.durationMs() + " ms | Quality gate: " + report.qualityGateStatus() + " | Confidence: " + report.overallConfidence() + "%"));
         add(new Paragraph("Files: " + report.summary().totalFiles() + ", LOC: " + report.summary().totalLinesOfCode() + ", Classes: " + report.summary().totalClasses() + ", Methods: " + report.summary().totalMethods()));
         add(new Paragraph("Critical: " + report.summary().criticalIssues() + ", Major: " + report.summary().majorIssues() + ", Minor: " + report.summary().minorIssues()));
+        add(new Paragraph("Scanned: " + report.summary().scannedFiles() + ", Ignored: " + report.summary().ignoredFiles()
+                + ", Unsupported: " + report.summary().unsupportedFiles() + ", Oversized/limit: " + report.summary().oversizedFiles()
+                + ", Unreadable: " + report.summary().unreadableFiles() + ", Parse errors: " + report.summary().parseErrorFiles()));
 
         add(new H3("Findings"));
         ComboBox<Severity> severityFilter = new ComboBox<>("Severity");
