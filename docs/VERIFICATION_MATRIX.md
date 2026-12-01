@@ -3,7 +3,7 @@
 ## Current local verification (2026-12-01)
 | Item | Status | Evidence |
 |---|---|---|
-| `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` (with `VAADIN_OFFLINE_KEY`) | PASS | 24 tests, 0 failures, 0 errors, 0 skipped. JaCoCo LINE 81.19% (630/776), BRANCH 51.48% (139/270), INSTR 81.19% (3703/4561). Ratchets pass: LINE>=0.80, BRANCH>=0.50. |
+| `mvn -B -DskipITs -Dcyclonedx.skip=true test jacoco:report jacoco:check@check` (with `VAADIN_OFFLINE_KEY`) | PASS | 25 tests, 0 failures, 0 errors, 0 skipped. JaCoCo LINE 85.05% (660/776), BRANCH 54.81% (148/270), INSTR 85.77% (3912/4561). Ratchets pass: LINE>=0.84, BRANCH>=0.53. |
 | Targeted UI tests | PASS | `MainLayoutTest`, `RunDetailViewTest`, `AnalyzeViewTest`, `CacheStatusViewTest`, `RunsViewTest` (6 tests). |
 | Service/registry tests | PASS | `AnalysisRunRegistryTest`, `RepoCacheMetricsTest` added. |
 | Semgrep `p/java,p/spring` | PASS | 0 findings. |
