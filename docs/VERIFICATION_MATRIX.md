@@ -38,19 +38,29 @@
 ## AGENTS 5.2 test-type status
 | Type | Status | Evidence / Next |
 |---|---|---|
-| Unit | Measured | JUnit 5 tests pass locally/CI (24 tests, 0 failures). |
+| Unit | Measured | JUnit 5 tests pass locally/CI (25 tests, 0 failures). |
 | Integration | Partial | Testcontainers/Postgres/Flyway/cache eviction tests exist; broader DB/service integration still needed. |
 | Component | Partial | Service-level tests exist (`AnalysisRunRegistryTest`, `RepoCacheMetricsTest`, git/service tests); expand boundaries. |
 | API/REST | N/A (2026-12-01) | No REST controllers exposed; Vaadin server-side UI only. Revisit if REST endpoints added. |
 | Contract | N/A (2026-12-01) | No external API consumer/provider contract in scope. Add Pact/Spring Cloud Contract when a contract exists. |
-| E2E | Not measured | Add Playwright for Java against running app; no E2E suite run. |
+| E2E | Not measured (2026-12-01) | No Playwright-for-Java suite run. Incremental next step: add Playwright smoke for Analyze/Run detail when CI/browser harness is added. |
 | UI | Partial | Karibu tests for Analyze/Runs/RunDetail/MainLayout/CacheStatus. |
-| System | Not measured | Full system requirements run not executed. |
-| Acceptance/BDD | Not measured | No Cucumber/BDD scenarios; add incrementally. |
-| Smoke | Partial (2026-12-01) | Docker/ZAP smoke measured. Lightweight Spring context smoke test attempted (PASS, 45s) and renamed `.disabled` to avoid CI drag; post-deploy Render smoke blocked pending explicit confirmation. |
+| System | Not measured (2026-12-01) | Full system requirements validation not executed. Next: define system checklist against README/requirements and run in CI/release workflow. |
+| Acceptance/BDD | Not measured (2026-12-01) | No Cucumber/BDD scenarios. Next: add minimal Cucumber scenarios for analyze-run happy path. |
+| Smoke | Partial (2026-12-01) | Docker/ZAP smoke measured. Spring context smoke test attempted (PASS, 45s) and renamed `.disabled` to avoid CI drag; post-deploy Render smoke blocked pending explicit confirmation. |
 | Sanity | Measured | Targeted subsets run during changes (`MainLayoutTest`, `RunDetailViewTest`, etc.). |
 | Regression | Partial | Existing tests + CI green; add failing-case regressions per bug. |
-| Exploratory | Not measured | Manual exploratory session not logged as issues in this pass. |
+| Exploratory | Not measured (2026-12-01) | No logged exploratory session/issues in this pass. Next: run timeboxed manual session and file issues. |
+
+## AGENTS 5.5 non-functional/runtime/deployment checks
+| Check | Status | Evidence / Next |
+|---|---|---|
+| Performance (Load/Stress/Soak/Spike) | Not measured (2026-12-01) | No JMeter/Gatling Java DSL run. Next: add minimal Gatling smoke profile in CI/manual job. |
+| Security SAST/DAST/dependency scan | Measured/partial | Semgrep 0 findings; ZAP baseline FAIL-NEW 0/WARN-NEW 11; Trivy image 2 CRITICAL spring-webmvc residuals; DC 27 vulns with triage in matrix. |
+| Resilience/Chaos/Concurrency/Fuzz/Compatibility | Not measured (2026-12-01) | No chaos/failure-injection, fuzz (Jazzer), concurrency stress, or Java compatibility matrix run. |
+| Runtime/profiling | Not measured (2026-12-01) | No JFR, heap/thread dump, Actuator metric capture, or EXPLAIN ANALYZE evidence. |
+| Deployment checks | Partial (2026-12-01) | Docker image build/smoke and ZAP measured locally; container scan measured. Render/Neon post-deploy smoke blocked pending explicit confirmation. |
+| UI/Web a11y/visual/responsive/cross-browser/perf | Not measured (2026-12-01) | No axe/visual regression/responsive/cross-browser/web-perf run. Next: add Playwright+axe smoke when E2E harness added. |
 
 ## Blockers / pending confirmation
 - **Render/Neon deploy smoke**: blocked pending explicit user confirmation. No deploy/secrets wiring performed.
