@@ -27,16 +27,28 @@ public class GitRepositoryService {
     private final long maxRepoBytes;
     private final int cloneTimeoutSeconds;
     private final String githubToken;
+    private final CloneExecutor cloneExecutor;
 
+    @FunctionalInterface
+    interface CloneExecutor {
+        Git execute(CloneCommand command) throws GitAPIException;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public GitRepositoryService(
             @Value("${codeinsight.workspace:/tmp/codeinsight-workspaces}") String workspaceRoot,
             @Value("${codeinsight.git.max-repo-bytes:262144000}") long maxRepoBytes,
             @Value("${codeinsight.git.clone-timeout-seconds:120}") int cloneTimeoutSeconds,
             @Value("${codeinsight.git.github-token:}") String githubToken) {
+        this(workspaceRoot, maxRepoBytes, cloneTimeoutSeconds, githubToken, CloneCommand::call);
+    }
+
+    GitRepositoryService(String workspaceRoot, long maxRepoBytes, int cloneTimeoutSeconds, String githubToken, CloneExecutor cloneExecutor) {
         this.workspaceRoot = Path.of(workspaceRoot);
         this.maxRepoBytes = maxRepoBytes;
         this.cloneTimeoutSeconds = cloneTimeoutSeconds;
         this.githubToken = githubToken == null ? "" : githubToken.trim();
+        this.cloneExecutor = cloneExecutor;
     }
 
     public GitCheckout cloneRepository(String runId, AnalysisRequest request) throws IOException, GitAPIException {
@@ -57,7 +69,7 @@ public class GitRepositoryService {
         if (safeRef != null && !safeRef.isBlank()) {
             clone.setBranch(safeRef);
         }
-        try (Git git = clone.call()) {
+        try (Git git = cloneExecutor.execute(clone)) {
             if (safeRef != null && !safeRef.isBlank() && git.getRepository().resolve("HEAD") == null) {
                 throw new IllegalArgumentException("Unable to resolve git ref '" + safeRef + "'. Check branch/tag name.");
             }

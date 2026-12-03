@@ -34,7 +34,7 @@ class RunDetailViewTest {
 
     @Test
     void rendersNotFound() {
-        AnalysisRunRegistry registry = new AnalysisRunRegistry();
+        AnalysisRunRegistry registry = TestRunRegistryFactory.inMemory();
         RunDetailView view = new RunDetailView(registry);
         UI.getCurrent().add(view);
         view.setParameter(mock(BeforeEvent.class), "missing");
@@ -43,7 +43,7 @@ class RunDetailViewTest {
 
     @Test
     void rendersReportForKnownRun() {
-        AnalysisRunRegistry registry = new AnalysisRunRegistry();
+        AnalysisRunRegistry registry = TestRunRegistryFactory.inMemory();
         String id = registry.create();
         registry.complete(id, report(id));
 
@@ -56,8 +56,15 @@ class RunDetailViewTest {
         assertThat(_find(view, Paragraph.class, spec -> spec.withPredicate(p -> p.getText().contains("Parse errors: 2")))).isNotEmpty();
         assertThat(_find(view, Paragraph.class, spec -> spec.withPredicate(p -> p.getText().contains("Severity counts:")))).isNotEmpty();
         assertThat(_find(view, Paragraph.class, spec -> spec.withPredicate(p -> p.getText().contains("Top files by findings:")))).isNotEmpty();
-        Anchor download = _get(view, Anchor.class, spec -> spec.withText("Download JSON report"));
-        assertThat(download.getHref()).isNotBlank();
+        Anchor json = _get(view, Anchor.class, spec -> spec.withText("Download JSON report"));
+        Anchor csv = _get(view, Anchor.class, spec -> spec.withText("Download CSV report"));
+        Anchor md = _get(view, Anchor.class, spec -> spec.withText("Download Markdown report"));
+        assertThat(json.getHref()).isNotBlank();
+        assertThat(csv.getHref()).isNotBlank();
+        assertThat(md.getHref()).isNotBlank();
+        assertThat(json.getElement().getAttribute("download")).isNotNull();
+        assertThat(csv.getElement().getAttribute("download")).isNotNull();
+        assertThat(md.getElement().getAttribute("download")).isNotNull();
     }
 
     private AnalysisReport report(String id) {
