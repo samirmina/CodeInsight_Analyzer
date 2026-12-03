@@ -4,7 +4,7 @@ import com.codeinsight.analyzer.domain.AnalysisReport;
 import com.codeinsight.analyzer.domain.QualityFinding;
 import com.codeinsight.analyzer.domain.Severity;
 import com.codeinsight.analyzer.service.analysis.AnalysisRunRegistry;
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.codeinsight.analyzer.service.report.ReportExportService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -39,18 +39,22 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
     private static final long serialVersionUID = 1L;
 
     private final transient AnalysisRunRegistry registry;
-    private final transient ObjectMapper objectMapper;
+    private final transient ReportExportService exportService;
     private String runId;
 
     public RunDetailView(AnalysisRunRegistry registry) {
-        this(registry, new ObjectMapper().findAndRegisterModules());
+        this(registry, new ReportExportService(new ObjectMapper().findAndRegisterModules()));
+    }
+
+    public RunDetailView(AnalysisRunRegistry registry, ReportExportService exportService) {
+        this.registry = registry;
+        this.exportService = exportService;
+        setSizeFull();
+        setPadding(true);
     }
 
     RunDetailView(AnalysisRunRegistry registry, ObjectMapper objectMapper) {
-        this.registry = registry;
-        this.objectMapper = objectMapper;
-        setSizeFull();
-        setPadding(true);
+        this(registry, new ReportExportService(objectMapper));
     }
 
     @Override
@@ -93,7 +97,11 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
         add(new Paragraph("Category counts: " + countByCategory(report)));
         add(new Paragraph("Rule counts: " + countByRule(report)));
         add(new Paragraph("Top files by findings: " + topFiles(report)));
-        add(buildJsonExport(report));
+        add(new HorizontalLayout(
+                buildExport(report, "json", "application/json", "Download JSON report"),
+                buildExport(report, "csv", "text/csv", "Download CSV report"),
+                buildExport(report, "md", "text/markdown", "Download Markdown report")
+        ));
 
         add(new H3("Findings"));
         ComboBox<Severity> severityFilter = new ComboBox<>("Severity");
@@ -138,20 +146,21 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
         add(notes);
     }
 
-    private Anchor buildJsonExport(AnalysisReport report) {
-        String filename = "analysis-report-" + safeId(report.id()) + ".json";
-        StreamResource resource = new StreamResource(filename, () -> {
-            try {
-                byte[] bytes = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(report);
-                return new ByteArrayInputStream(bytes);
-            } catch (JsonProcessingException e) {
-                return new ByteArrayInputStream(("{\"error\":\"Failed to serialize report\"}").getBytes(StandardCharsets.UTF_8));
-            }
-        });
-        resource.setContentType("application/json");
-        Anchor anchor = new Anchor(resource, "Download JSON report");
+    private Anchor buildExport(AnalysisReport report, String ext, String contentType, String label) {
+        String filename = exportService.fileName(report, ext);
+        StreamResource resource = new StreamResource(filename, () -> new ByteArrayInputStream(exportBytes(report, ext)));
+        resource.setContentType(contentType);
+        Anchor anchor = new Anchor(resource, label);
         anchor.getElement().setAttribute("download", true);
         return anchor;
+    }
+
+    private byte[] exportBytes(AnalysisReport report, String ext) {
+        return switch (ext) {
+            case "csv" -> exportService.toCsv(report);
+            case "md" -> exportService.toMarkdown(report);
+            default -> exportService.toJson(report);
+        };
     }
 
     private String countBySeverity(AnalysisReport report) {
