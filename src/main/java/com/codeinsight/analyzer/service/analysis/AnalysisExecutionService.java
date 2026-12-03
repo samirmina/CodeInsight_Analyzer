@@ -27,8 +27,8 @@ public class AnalysisExecutionService {
 
     private void execute(String id, AnalysisRequest request) {
         try {
-            registry.update(id, "RUNNING", 10, "Cloning repository and storing cache snapshot...");
-            var report = analysisService.analyze(request);
+            registry.update(id, "RUNNING", 5, "Starting analysis...");
+            var report = analysisService.analyze(request, (progress, message) -> registry.update(id, "RUNNING", progress, message));
             registry.complete(id, report);
         } catch (Exception e) {
             log.error("Analysis failed for run {}", id, e);

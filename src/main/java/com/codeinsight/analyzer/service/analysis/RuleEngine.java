@@ -19,7 +19,9 @@ public class RuleEngine {
             SolidRules.singleResponsibility(15),
             SolidRules.interfaceSegregation(10),
             CodeSmellRules.godClass(20, 300),
-            CodeSmellRules.longParameterList(5)
+            CodeSmellRules.longParameterList(5),
+            CodeSmellRules.emptyCatchBlock(),
+            CodeSmellRules.excessiveMethodCount(20)
     );
 
     public List<QualityFinding> evaluate(SourceFile file, List<ParsedDeclaration> declarations) {

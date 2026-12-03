@@ -20,6 +20,7 @@ public class MainLayout extends AppLayout {
         SideNav nav = new SideNav();
         nav.addItem(new SideNavItem("Analyze", AnalyzeView.class));
         nav.addItem(new SideNavItem("Runs", RunsView.class));
+        nav.addItem(new SideNavItem("Cache Status", CacheStatusView.class));
         Scroller scroller = new Scroller(nav);
         addToDrawer(scroller);
     }

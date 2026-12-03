@@ -9,4 +9,5 @@ target/
 .DS_Store
 node_modules/
 frontend/generated/
+src/main/frontend/generated/
 vite.generated.ts

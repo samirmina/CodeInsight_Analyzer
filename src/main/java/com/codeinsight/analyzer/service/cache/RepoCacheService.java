@@ -29,6 +29,9 @@ public class RepoCacheService {
     private final long maxBytes;
     private final int highWatermarkPercent;
     private final int evictLowWatermarkPercent;
+    private final java.util.concurrent.atomic.AtomicLong evictionCount = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong lastEvictionEpochMs = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.atomic.AtomicLong lastEvictedBytes = new java.util.concurrent.atomic.AtomicLong();
 
     public RepoCacheService(RepoCacheRepository repository,
                             @Value("${codeinsight.cache.max-bytes:1073741824}") long maxBytes,
@@ -71,13 +74,22 @@ public class RepoCacheService {
         long lowWatermark = (maxBytes * evictLowWatermarkPercent) / 100;
         log.warn("Repo cache projected={} exceeds high watermark={}, evicting to {}", projected, highWatermark, lowWatermark);
         List<RepoCacheEntry> entries = repository.findAllByOrderByLastAccessedAtAsc();
+        long evictedBytes = 0;
+        int evictedEntries = 0;
         for (RepoCacheEntry entry : entries) {
             if (projected <= lowWatermark) {
                 break;
             }
             projected -= entry.getSizeBytes();
+            evictedBytes += entry.getSizeBytes();
+            evictedEntries++;
             repository.delete(entry);
             log.info("Evicted repo cache entry {} size={} bytes", entry.getId(), entry.getSizeBytes());
+        }
+        if (evictedEntries > 0) {
+            evictionCount.addAndGet(evictedEntries);
+            lastEvictionEpochMs.set(Instant.now().toEpochMilli());
+            lastEvictedBytes.set(evictedBytes);
         }
     }
 
@@ -94,7 +106,10 @@ public class RepoCacheService {
                     if (zipEntry.isDirectory()) {
                         Files.createDirectories(resolved);
                     } else {
-                        Files.createDirectories(resolved.getParent());
+                        Path parent = resolved.getParent();
+                        if (parent != null) {
+                            Files.createDirectories(parent);
+                        }
                         Files.write(resolved, zis.readAllBytes());
                     }
                 }
@@ -111,12 +126,33 @@ public class RepoCacheService {
         return repository.totalSizeBytes();
     }
 
+    @Transactional(readOnly = true)
+    public long getEntryCount() {
+        return repository.count();
+    }
+
     public long getMaxBytes() {
         return maxBytes;
     }
 
     public int getHighWatermarkPercent() {
         return highWatermarkPercent;
+    }
+
+    public int getEvictLowWatermarkPercent() {
+        return evictLowWatermarkPercent;
+    }
+
+    public long getEvictionCount() {
+        return evictionCount.get();
+    }
+
+    public long getLastEvictionEpochMs() {
+        return lastEvictionEpochMs.get();
+    }
+
+    public long getLastEvictedBytes() {
+        return lastEvictedBytes.get();
     }
 
     private byte[] zipDirectory(Path sourceDir) {

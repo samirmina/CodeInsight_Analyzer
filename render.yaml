@@ -2,7 +2,7 @@ services:
   - type: web
     name: codeinsight-analyzer-java
     env: docker
-    plan: starter
+    plan: free
     autoDeploy: false
     envVars:
       - key: SPRING_PROFILES_ACTIVE

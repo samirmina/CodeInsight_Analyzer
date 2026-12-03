@@ -1,14 +1,15 @@
-# Build stage
 FROM maven:3.9.9-eclipse-temurin-21 AS build
-WORKDIR /app
+WORKDIR /build
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B -DskipTests -Pproduction package
+ARG VAADIN_OFFLINE_KEY
+RUN mkdir -p /root/.vaadin && \
+    if [ -n "$VAADIN_OFFLINE_KEY" ]; then printf '%s' "$VAADIN_OFFLINE_KEY" > /root/.vaadin/proKey; fi
+RUN mvn -B -DskipTests -DskipITs -Dcyclonedx.skip=true -Dvaadin.offlineKey="${VAADIN_OFFLINE_KEY:-}" -Pproduction clean package
 
-# Runtime stage
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=build /build/target/*.jar app.jar
 ENV PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["sh","-c","java -Dserver.port=${PORT} -Dspring.profiles.active=${SPRING_PROFILES_ACTIVE:-production} -jar /app/app.jar"]

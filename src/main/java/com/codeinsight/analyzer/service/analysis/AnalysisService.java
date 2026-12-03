@@ -45,16 +45,28 @@ public class AnalysisService {
     }
 
     public AnalysisReport analyze(AnalysisRequest request) throws java.io.IOException, org.eclipse.jgit.api.errors.GitAPIException {
+        return analyze(request, (progress, message) -> { });
+    }
+
+    public AnalysisReport analyze(AnalysisRequest request, java.util.function.BiConsumer<Integer, String> progress) throws java.io.IOException, org.eclipse.jgit.api.errors.GitAPIException {
         Instant started = Instant.now();
+        progress.accept(10, "Cloning repository...");
         GitRepositoryService.GitCheckout cloned = gitRepositoryService.cloneRepository("manual", request);
         try {
+            progress.accept(20, "Caching repository snapshot...");
             repoCacheService.store(request.repositoryUrl(), request.reference(), cloned.commit(), cloned.path());
-            List<SourceFile> sourceFiles = sourceScanner.scan(cloned.path(), request.includeTests());
+            progress.accept(30, "Scanning source files...");
+            ScanResult scanResult = sourceScanner.scan(cloned.path(), request.includeTests());
+            List<SourceFile> sourceFiles = scanResult.files();
+            ScanResult.ScanStats scanStats = scanResult.stats();
             List<AnalyzedFile> analyzedFiles = new ArrayList<>();
             List<QualityFinding> findings = new ArrayList<>();
+            List<String> parseErrors = new ArrayList<>();
             int totalClasses = 0;
             int totalMethods = 0;
 
+            int total = sourceFiles.size();
+            int processed = 0;
             for (SourceFile sourceFile : sourceFiles) {
                 FileMetrics metrics = metrics(sourceFile.content());
                 analyzedFiles.add(new AnalyzedFile(
@@ -69,12 +81,21 @@ public class AnalysisService {
                 ));
 
                 if ("java".equals(sourceFile.language())) {
-                    List<ParsedDeclaration> declarations = javaSourceAnalyzer.parseDeclarations(sourceFile);
+                    JavaParseResult parseResult = javaSourceAnalyzer.parse(sourceFile);
+                    List<ParsedDeclaration> declarations = parseResult.declarations();
+                    parseErrors.addAll(parseResult.parseErrors());
                     totalClasses += (int) declarations.stream().filter(d -> "CLASS".equals(d.kind()) || "INTERFACE".equals(d.kind())).count();
                     totalMethods += (int) declarations.stream().filter(d -> "METHOD".equals(d.kind())).count();
                     findings.addAll(ruleEngine.evaluate(sourceFile, declarations));
                 }
+                processed++;
+                if (processed == 1 || processed == total || processed % 10 == 0) {
+                    int pct = 35 + (int) ((processed * 55L) / Math.max(total, 1));
+                    progress.accept(Math.min(pct, 90), "Analyzing files (" + processed + "/" + total + ")...");
+                }
             }
+
+            progress.accept(95, "Building report...");
 
             Map<String, Integer> langDist = analyzedFiles.stream()
                     .collect(Collectors.groupingBy(AnalyzedFile::language, LinkedHashMap::new, Collectors.collectingAndThen(Collectors.counting(), Long::intValue)));
@@ -93,12 +114,28 @@ public class AnalysisService {
                     totalClasses,
                     totalMethods,
                     langDist,
-                    critical, major, minor, smells
+                    critical, major, minor, smells,
+                    scanStats.scannedFiles(), scanStats.ignoredFiles(), scanStats.unsupportedFiles(),
+                    scanStats.oversizedFiles(), scanStats.unreadableFiles(), parseErrors.size()
             );
 
             List<String> notes = new ArrayList<>();
             notes.add("Every analysis run is treated as a new run; repository archive is stored for cache/eviction management.");
             notes.add("Java files receive AST/rule analysis; other supported languages receive file/size/LOC metrics only in this baseline.");
+            notes.add("Scan limits: max files=" + scanStats.scannedFiles() + " scanned (cap configured), max file size configured via codeinsight.scan.max-file-bytes.");
+            if (scanStats.ignoredFiles() > 0 || scanStats.unsupportedFiles() > 0 || scanStats.oversizedFiles() > 0 || scanStats.unreadableFiles() > 0) {
+                notes.add("Scan guardrails: ignored=" + scanStats.ignoredFiles() + ", unsupported=" + scanStats.unsupportedFiles()
+                        + ", oversized/skipped-by-limit=" + scanStats.oversizedFiles() + ", unreadable=" + scanStats.unreadableFiles() + ".");
+            }
+            long javaFiles = analyzedFiles.stream().filter(f -> "java".equals(f.language())).count();
+            long javaParsed = javaFiles - parseErrors.size();
+            if (javaFiles > 0) {
+                notes.add("Java AST parsed " + Math.max(javaParsed, 0) + "/" + javaFiles + " Java files.");
+            }
+            if (!parseErrors.isEmpty()) {
+                notes.add("Java parse diagnostics: " + parseErrors.size() + " file(s) had parse issues; results may be partial.");
+                parseErrors.stream().limit(5).forEach(err -> notes.add("Parse diagnostic: " + err));
+            }
             if (langDist.keySet().stream().anyMatch(l -> !"java".equals(l))) {
                 notes.add("Non-Java files are detected but not deeply rule-analyzed yet.");
             }
@@ -121,7 +158,11 @@ public class AnalysisService {
                     notes
             );
         } finally {
-            try { gitRepositoryService.cleanup(cloned.path().getParent()); } catch (java.io.IOException ignored) {}
+            try {
+                gitRepositoryService.cleanup(cloned.path().getParent());
+            } catch (java.io.IOException e) {
+                log.warn("Failed to cleanup cloned repository for {}", request.repositoryUrl(), e);
+            }
         }
     }
 

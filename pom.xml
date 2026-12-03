@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.0</version>
+        <version>3.5.16</version>
         <relativePath/>
     </parent>
 
@@ -19,12 +19,31 @@
 
     <properties>
         <java.version>21</java.version>
-        <vaadin.version>24.7.3</vaadin.version>
+        <vaadin.version>24.7.20</vaadin.version>
         <javaparser.version>3.26.4</javaparser.version>
         <jacoco.version>0.8.13</jacoco.version>
         <archunit.version>1.4.0</archunit.version>
         <karibu.version>2.2.2</karibu.version>
-        <testcontainers.version>1.20.6</testcontainers.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
+        <pitest.version>1.20.2</pitest.version>
+        <pitest.junit5.version>1.2.2</pitest.junit5.version>
+        <postgresql.version>42.7.12</postgresql.version>
+        <jsoup.version>1.23.2</jsoup.version>
+    <commons-compress.version>1.28.0</commons-compress.version>
+    <commons-lang3.version>3.18.0</commons-lang3.version>
+    <commons-fileupload2.version>2.0.0-M5</commons-fileupload2.version>
+        <spring-boot.version>3.5.16</spring-boot.version>
+        <spring-framework.version>6.2.19</spring-framework.version>
+        <spring-data-bom.version>2025.0.13</spring-data-bom.version>
+        <spring-security.version>6.5.11</spring-security.version>
+        <tomcat.version>10.1.59</tomcat.version>
+        <netty.version>4.1.141.Final</netty.version>
+        <log4j2.version>2.26.1</log4j2.version>
+    <reactor-netty.version>1.2.18</reactor-netty.version>
+    <jackson-bom.version>2.21.7</jackson-bom.version>
+    <cyclonedx.skip>false</cyclonedx.skip>
+    <guava.version>33.7.2-jre</guava.version>
+    <micrometer.version>1.15.12</micrometer.version>
         <maven.compiler.release>21</maven.compiler.release>
     </properties>
 
@@ -44,8 +63,72 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
-        </dependencies>
-    </dependencyManagement>
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jsoup</groupId>
+                <artifactId>jsoup</artifactId>
+                <version>${jsoup.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-compress</artifactId>
+                <version>${commons-compress.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>${commons-lang3.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-fileupload2-core</artifactId>
+                <version>${commons-fileupload2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-fileupload2-jakarta-servlet6</artifactId>
+                <version>${commons-fileupload2.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.netty</groupId>
+                <artifactId>netty-bom</artifactId>
+                <version>${netty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty-core</artifactId>
+                <version>${reactor-netty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty-http</artifactId>
+                <version>${reactor-netty.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.projectreactor.netty</groupId>
+                <artifactId>reactor-netty</artifactId>
+                <version>${reactor-netty.version}</version>
+            </dependency>
+      <dependency>
+        <groupId>com.google.guava</groupId>
+        <artifactId>guava</artifactId>
+        <version>${guava.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.micrometer</groupId>
+        <artifactId>micrometer-bom</artifactId>
+        <version>${micrometer.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
 
     <dependencies>
         <dependency>
@@ -89,7 +172,7 @@
         <dependency>
             <groupId>org.eclipse.jgit</groupId>
             <artifactId>org.eclipse.jgit</artifactId>
-            <version>7.2.0.202503040940-r</version>
+            <version>7.8.1.202611041320-r</version>
         </dependency>
         <dependency>
             <groupId>commons-io</groupId>
@@ -196,16 +279,16 @@
                                 <rule>
                                     <element>BUNDLE</element>
                                     <limits>
-                                        <limit>
-                                            <counter>LINE</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.53</minimum>
-                                        </limit>
-                                        <limit>
-                                            <counter>BRANCH</counter>
-                                            <value>COVEREDRATIO</value>
-                                            <minimum>0.45</minimum>
-                                        </limit>
+                                            <limit>
+                                                <counter>LINE</counter>
+                                                <value>COVEREDRATIO</value>
+                                                <minimum>0.84</minimum>
+                                            </limit>
+                                            <limit>
+                                                <counter>BRANCH</counter>
+                                                <value>COVEREDRATIO</value>
+                                                <minimum>0.53</minimum>
+                                            </limit>
                                     </limits>
                                 </rule>
                             </rules>
@@ -242,6 +325,27 @@
                     </outputFormats>
                     <timestampedReports>false</timestampedReports>
                     <failWhenNoMutations>false</failWhenNoMutations>
+                    <mutationThreshold>22</mutationThreshold>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>2.9.3</version>
+                <executions>
+                    <execution>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <projectType>application</projectType>
+                    <outputFormat>all</outputFormat>
+                    <outputName>bom</outputName>
+                    <outputDirectory>${project.build.directory}/sbom</outputDirectory>
+                    <skip>${cyclonedx.skip}</skip>
                 </configuration>
             </plugin>
         </plugins>
