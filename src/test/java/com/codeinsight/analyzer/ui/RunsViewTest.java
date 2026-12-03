@@ -18,7 +18,7 @@ class RunsViewTest {
 
     @Test
     void rendersGrid() {
-        RunsView view = new RunsView(new AnalysisRunRegistry());
+        RunsView view = new RunsView(TestRunRegistryFactory.inMemory());
         UI.getCurrent().add(view);
         _get(view, RunsView.class);
         Grid<?> grid = _get(view, Grid.class);

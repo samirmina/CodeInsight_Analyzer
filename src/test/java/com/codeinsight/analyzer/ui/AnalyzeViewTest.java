@@ -31,7 +31,7 @@ class AnalyzeViewTest {
     @Test
     void rendersFormAndStartsAnalysis() {
         AnalysisExecutionService exec = Mockito.mock(AnalysisExecutionService.class);
-        AnalysisRunRegistry reg = new AnalysisRunRegistry();
+        AnalysisRunRegistry reg = TestRunRegistryFactory.inMemory();
         when(exec.start(any())).thenReturn("run-1");
         AnalyzeView view = new AnalyzeView(exec, reg);
         UI.getCurrent().add(view);

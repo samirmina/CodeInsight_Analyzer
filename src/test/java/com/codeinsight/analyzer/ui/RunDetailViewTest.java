@@ -34,7 +34,7 @@ class RunDetailViewTest {
 
     @Test
     void rendersNotFound() {
-        AnalysisRunRegistry registry = new AnalysisRunRegistry();
+        AnalysisRunRegistry registry = TestRunRegistryFactory.inMemory();
         RunDetailView view = new RunDetailView(registry);
         UI.getCurrent().add(view);
         view.setParameter(mock(BeforeEvent.class), "missing");
@@ -43,7 +43,7 @@ class RunDetailViewTest {
 
     @Test
     void rendersReportForKnownRun() {
-        AnalysisRunRegistry registry = new AnalysisRunRegistry();
+        AnalysisRunRegistry registry = TestRunRegistryFactory.inMemory();
         String id = registry.create();
         registry.complete(id, report(id));
 
