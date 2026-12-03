@@ -2,6 +2,8 @@
 
 Spring Boot + Vaadin (server-side Java) port of CodeInsight Analyzer. The application analyzes a GitHub repository by cloning it into an isolated workspace, running static analysis, and displaying results in Vaadin.
 
+**Live demo:** https://codeinsight-analyzer-java.onrender.com (Render free tier; service may spin down after idle and take a short cold start.)
+
 ## Stack
 
 - Java 21, Spring Boot 3.5, Vaadin 24
