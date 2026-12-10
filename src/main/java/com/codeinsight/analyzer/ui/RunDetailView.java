@@ -24,6 +24,8 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.StreamResource;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
@@ -42,10 +44,11 @@ public class RunDetailView extends VerticalLayout implements HasUrlParameter<Str
     private final transient ReportExportService exportService;
     private String runId;
 
-    public RunDetailView(AnalysisRunRegistry registry) {
+    RunDetailView(AnalysisRunRegistry registry) {
         this(registry, new ReportExportService(new ObjectMapper().findAndRegisterModules()));
     }
 
+    @Autowired
     public RunDetailView(AnalysisRunRegistry registry, ReportExportService exportService) {
         this.registry = registry;
         this.exportService = exportService;
